@@ -1,0 +1,66 @@
+/* Career Ops T1 primitives: raw palette ramps. PRIVATE: only tokens/semantic.css may read these (tests/test_tokens.py enforces).
+   Format: OKLCH (Chromium 111+, Safari 15.4+, Firefox 113+). Ink direction only (hue 65 neutrals, hue 92 amber accent).
+   Neutral steps are named by lightness x1000 (--n-185 = L .185). Signal ramps are named by their classic 100..950 step. */
+:root {
+  /* Neutrals, hue 65. Dark ladder: surfaces .150/.190/.232/.278 (each >= .035 apart). Light ladder: panel is the brightest. */
+  --n-150: oklch(.150 .007 65);
+  --n-185: oklch(.185 .006 65);
+  --n-190: oklch(.190 .007 65);
+  --n-232: oklch(.232 .007 65);
+  --n-278: oklch(.278 .007 65);
+  --n-300: oklch(.300 .007 65);
+  --n-420: oklch(.420 .006 65);
+  --n-470: oklch(.470 .006 65);
+  --n-520: oklch(.520 .006 65);
+  --n-600: oklch(.600 .006 65);
+  --n-640: oklch(.640 .006 65);
+  --n-700: oklch(.700 .006 65);
+  --n-700-soft: oklch(.700 .005 65);
+  --n-800: oklch(.800 .006 65);
+  --n-870: oklch(.870 .006 65);
+  --n-920: oklch(.920 .006 65);
+  --n-950: oklch(.950 .006 65);
+  --n-960: oklch(.960 .006 65);
+  --n-990: oklch(.990 .004 65);
+
+  /* Amber accent, hue 92 (was 88; the gap to warning hue 55 is now 37 degrees). */
+  --a-200: oklch(0.890 0.0850 92);
+  --a-300: oklch(0.820 0.1275 92);
+  --a-400: oklch(0.740 0.1508 92);
+  --a-600: oklch(0.560 0.1141 92);
+  --a-700: oklch(0.480 0.0977 92);
+  --a-800: oklch(0.400 0.0814 92);
+
+  /* Signal ramps: bg 100/950, fg 800/300, border 600/400 (light/dark). Recipes unchanged; warning hue 62 -> 55. */
+  --pos-100: oklch(0.940 0.0420 150);
+  --pos-300: oklch(0.820 0.1050 150);
+  --pos-400: oklch(0.740 0.1330 150);
+  --pos-600: oklch(0.560 0.1400 150);
+  --pos-800: oklch(0.400 0.1098 150);
+  --pos-950: oklch(0.260 0.0700 150);
+  --neg-100: oklch(0.940 0.0296 25);
+  --neg-300: oklch(0.820 0.1004 25);
+  --neg-400: oklch(0.740 0.1578 25);
+  --neg-600: oklch(0.560 0.1900 25);
+  --neg-700: oklch(0.480 0.1805 25);
+  --neg-800: oklch(0.400 0.1520 25);
+  --neg-950: oklch(0.260 0.0950 25);
+  --warn-100: oklch(0.940 0.0383 55);
+  --warn-300: oklch(0.820 0.1125 55);
+  --warn-400: oklch(0.740 0.1425 55);
+  --warn-600: oklch(0.560 0.1285 55);
+  --warn-800: oklch(0.400 0.0918 55);
+  --warn-950: oklch(0.260 0.0598 55);
+  --info-100: oklch(0.940 0.0345 232);
+  --info-300: oklch(0.820 0.0900 232);
+  --info-400: oklch(0.740 0.1140 232);
+  --info-600: oklch(0.560 0.1138 232);
+  --info-800: oklch(0.400 0.0812 232);
+  --info-950: oklch(0.260 0.0529 232);
+  --agent-100: oklch(0.940 0.0352 305);
+  --agent-300: oklch(0.820 0.1122 305);
+  --agent-400: oklch(0.740 0.1520 305);
+  --agent-600: oklch(0.560 0.1600 305);
+  --agent-800: oklch(0.400 0.1280 305);
+  --agent-950: oklch(0.260 0.0800 305);
+}

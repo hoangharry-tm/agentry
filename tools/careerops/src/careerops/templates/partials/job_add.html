@@ -1,0 +1,18 @@
+{#- Add-job drawer body (GET /jobs/new). Posts to /jobs/new; on success the drawer closes + toasts, on error this form is re-rendered. -#}
+{% from "_macros.html" import field, textarea_field, button with context %}
+{% set v = v or {} %}{% set errs = errs or {} %}
+<form class="drawer-form" hx-post="/jobs/new" hx-target="this" hx-swap="outerHTML">
+  <p class="muted small">Paste a job you found on LinkedIn. It is saved as source <b>linkedin-manual</b> and the agents take it from there.</p>
+  {% if errs._form %}<p class="field-error" role="alert">{{ errs._form }}</p>{% endif %}
+  {{ field("Company", "company", v.company or "", required=True, error=errs.company, attrs={"maxlength": 200, "list": "job-add-companies", "autocomplete": "off", "autofocus": ""}) }}
+  <datalist id="job-add-companies">{% for n in companies %}<option value="{{ n }}"></option>{% endfor %}</datalist>
+  {{ field("Title", "title", v.title or "", required=True, error=errs.title, attrs={"maxlength": 300}) }}
+  {{ field("Location", "location", v.location or "", error=errs.location, attrs={"maxlength": 300}) }}
+  {{ field("Posting URL", "url", v.url or "", type="url", required=True, error=errs.url, hint="The LinkedIn job link. Used to spot duplicates.", attrs={"maxlength": 1000}) }}
+  {{ field("Apply or portal URL", "apply_url", v.apply_url or "", type="url", error=errs.apply_url, hint="Optional. Where the application is actually submitted.", attrs={"maxlength": 1000}) }}
+  {{ textarea_field("Job description", "jd_text", v.jd_text or "", rows=10, error=errs.jd_text, hint="Paste the full text, up to " ~ jd_max ~ " characters.", attrs={"maxlength": jd_max}) }}
+  <div class="drawer-actions">
+    {{ button("Add job", "primary", type="submit") }}
+    {{ button("Cancel", "secondary", attrs={"data-close-dialog": ""}) }}
+  </div>
+</form>

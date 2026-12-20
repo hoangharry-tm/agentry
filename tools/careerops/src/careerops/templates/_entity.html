@@ -1,0 +1,23 @@
+{#- Entity-page helpers shared by job.html and company.html (header meta, stepper, connections). Styles: pages.css (.entity-*). -#}
+{% from "_macros.html" import badge, dot with context %}
+
+{# deadline_chip(dl): countdown with tone dot + text, e.g. "Deadline Dec 5 · in 3d". dl = queries.deadline_view(). #}
+{% macro deadline_chip(dl) -%}
+{% if dl %}<span class="meta-item" data-tone="{{ dl.tone }}"><span class="meta-k">Deadline</span> <time datetime="{{ dl.when }}">{{ dl.when }}</time> <span class="meta-tone">{{ dl.text }}</span></span>{% endif %}
+{%- endmacro %}
+
+{# stepper(sp): pipeline progress from queries.job_stepper(). #}
+{% macro stepper(sp) -%}
+<ol class="stepper" aria-label="Pipeline progress">
+  {% for s in sp.steps %}<li class="step" data-state="{{ s.state }}"{% if s.state == 'current' %} aria-current="step"{% endif %}><span class="step-dot" aria-hidden="true"></span><span class="step-label">{{ s.stage|label }}</span><span class="sr-only"> ({{ s.state }})</span></li>{% endfor %}
+</ol>
+{% if sp.exit %}<p class="stepper-note">Left the pipeline: {{ badge(sp.exit) }}</p>{% elif sp.mid %}<p class="stepper-note">Status is <b>apply</b>: queued for the applications lane.</p>{% endif %}
+{%- endmacro %}
+
+{# connections(focus): ego graph of this entity, loaded when the page renders. #}
+{% macro connections(focus, title="Connections") -%}
+<section class="card entity-card" aria-labelledby="h-conn">
+  <h2 class="entity-h" id="h-conn">{{ title }}</h2>
+  <div class="graph-ego-host" hx-get="/graph/ego?focus={{ focus }}&hops=1&w=320&h=300" hx-trigger="load" hx-swap="innerHTML">Loading connections…</div>
+</section>
+{%- endmacro %}

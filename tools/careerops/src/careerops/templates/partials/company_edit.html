@@ -1,0 +1,35 @@
+{#- Company edit drawer body (fetched fresh on open). Context: c (current row), v (submitted values on error), errs, orig, statuses, priorities, ats. -#}
+{% from "_macros.html" import field, select_field, textarea_field, button with context %}
+{% set v = v or {} %}{% set errs = errs or {} %}
+{%- macro val(name) -%}{{ v[name] if name in v else (c[name] if c[name] is not none else '') }}{%- endmacro -%}
+<form class="co-edit" hx-post="/companies/{{ c.id }}/edit" hx-target="this" hx-swap="outerHTML">
+  <input type="hidden" name="ui" value="drawer">
+  {% for n in ("target_status","priority","tier","industry","location","tags","why_interested","domain","ats_type","ats_slug","careers_url","notes") %}<input type="hidden" name="o_{{ n }}" value="{{ orig[n] if orig and n in orig else (c[n] if c[n] is not none else '') }}">{% endfor %}
+  {% if errs._form %}<p class="field-error co-form-error" role="alert">{{ errs._form }}</p>{% endif %}
+  <p class="co-edit-name"><span class="muted">Company</span> <b>{{ c.name }}</b></p>
+  <div class="co-form-row">
+    {{ select_field("Target status", "target_status", statuses, value=(v.target_status if 'target_status' in v else (c.target_status or '')), error=errs.target_status) }}
+    {{ select_field("Priority", "priority", priorities, value=(v.priority if 'priority' in v else (c.priority|string if c.priority else '')), error=errs.priority) }}
+  </div>
+  {{ textarea_field("Why interested", "why_interested", val("why_interested"), rows=3, hint="One or two lines: why this company", attrs={"maxlength": 1000}, error=errs.why_interested) }}
+  <div class="co-form-row">
+    {{ field("Industry", "industry", val("industry"), attrs={"maxlength": 300}, error=errs.industry) }}
+    {{ field("Location", "location", val("location"), attrs={"maxlength": 300}, error=errs.location) }}
+  </div>
+  <div class="co-form-row">
+    {{ field("Tier", "tier", val("tier"), hint="1, 2, 3", attrs={"maxlength": 40}, error=errs.tier) }}
+    {{ field("Tags", "tags", val("tags"), hint="Comma separated", attrs={"maxlength": 300}, error=errs.tags) }}
+  </div>
+  <h3 class="co-edit-h">Careers and ATS</h3>
+  <div class="co-form-row">
+    {{ field("Domain", "domain", val("domain"), attrs={"maxlength": 300}, error=errs.domain) }}
+    {{ select_field("ATS type", "ats_type", ats, value=(v.ats_type if 'ats_type' in v else (c.ats_type or '')), error=errs.ats_type) }}
+  </div>
+  {{ field("ATS slug", "ats_slug", val("ats_slug"), attrs={"maxlength": 300}, error=errs.ats_slug) }}
+  {{ field("Careers URL", "careers_url", val("careers_url"), type="url", attrs={"maxlength": 1000}, error=errs.careers_url) }}
+  {{ textarea_field("Notes", "notes", val("notes"), rows=4, attrs={"maxlength": 5000}, error=errs.notes) }}
+  <div class="co-form-actions">
+    {{ button("Save", "primary", type="submit") }}
+    {{ button("Cancel", "tertiary", attrs={"data-close-dialog": ""}) }}
+  </div>
+</form>

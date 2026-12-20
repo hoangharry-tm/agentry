@@ -11,7 +11,7 @@ sandbox.drift, host.disk, host.mem.
 Modes:
   (default)   print the document.
   --out FILE  the document is also written atomically to FILE on every run (default
-              <home>/company/state/ops-health.json; the Dashboard snapshotter copies it for the /health panel).
+              <home>/company/state/ops-health.json; the Career Ops snapshotter copies it for the /health panel).
   --alert     EDGE-TRIGGERED: keep {signal id: last status} in a ledger and print ONLY signals that newly crossed
               into warn/crit (or escalated warn -> crit), plus a one-line recovery when one returns to ok.
               Empty stdout = silent (what a no-agent cron job needs). The document itself is not printed.
@@ -416,7 +416,7 @@ def build_paths(a):
     return {
         "home": home,
         "governor": os.path.join(state, "quota-governor.json"),
-        "outbox": os.path.join(shared, "app", "outbox"),
+        "outbox": os.path.join(shared, "career", "outbox"),
         "kanban_db": a.kanban_db or os.environ.get("HEALTH_KANBAN_DB") or os.path.join(home, "kanban.db"),
         "backup_status": a.backup_status or os.environ.get("HEALTH_BACKUP_STATUS") or "/var/lib/hermes-health/backup-status.json",
         "ledger": a.ledger or os.environ.get("HEALTH_LEDGER") or os.path.join(state, "ops-health-ledger.json"),

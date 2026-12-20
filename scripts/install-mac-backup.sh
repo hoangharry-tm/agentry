@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 repo=$PWD
-label=com.hermes.backup-pull
+label=com.operator.hermes-backup-pull
 plist=$HOME/Library/LaunchAgents/$label.plist
 uid=$(id -u)
 if [ "${1:-}" = "--uninstall" ]; then

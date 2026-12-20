@@ -1,0 +1,22 @@
+/* elements.css — see design/WAVE6.md for ownership */
+
+/* ---- global edit drawer (native <dialog id="edit-drawer">; base panel look from components.css .drawer-panel) ---- */
+dialog.edit-drawer:not([open]) { display: none; }
+dialog.edit-drawer { position: fixed; inset: 0 0 0 auto; margin: 0; padding: 0; width: min(34rem, 100%); max-width: 100%; height: 100dvh; max-height: 100dvh; border-width: 0 0 0 1px; border-radius: 0; box-shadow: var(--shadow-2); animation: co-slide var(--dur-2) var(--ease-out); }
+dialog.edit-drawer::backdrop { background: var(--overlay); }
+/* Save / Cancel stay pinned to the bottom of the drawer on every edit form (the body is the scroller; the row sticks inside its padding box). */
+dialog.edit-drawer :is(.ct-form-actions, .drawer-actions) { position: sticky; bottom: calc(-1 * var(--pad-panel)); z-index: var(--z-sticky); margin: var(--gap-group) calc(-1 * var(--pad-panel)) calc(-1 * var(--pad-panel)); padding: var(--space-3) var(--pad-panel) max(var(--space-3), var(--safe-b)); background: var(--surface-3); border-top: var(--line); }
+
+/* ---- live indicator states (js/features/live.js) ---- */
+.live[data-state="live"] i { background: var(--accent); }
+.live[data-state="stale"] i { background: var(--text-tertiary); box-shadow: 0 0 0 1px var(--accent) inset; }
+.live[data-state="offline"] i { background: var(--negative-border); }
+.live[data-state="connecting"] i { background: var(--text-tertiary); }
+
+/* ---- live morph: row that changed in the last refresh ---- */
+@keyframes co-row-flash { from { background-color: var(--accent-wash); } to { background-color: transparent; } }
+.row-flash { animation: co-row-flash var(--c-dur-skel) var(--ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  .row-flash { animation: none; }
+  dialog.edit-drawer { animation: none; }
+}

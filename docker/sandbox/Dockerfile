@@ -1,4 +1,4 @@
-# Hermes sandbox image for the agent company: upstream desktop sandbox + app tooling.
+# Hermes sandbox image for the agent company: upstream desktop sandbox + career tooling.
 # Build (as hermes, rootless docker):  scripts/build-sandbox.sh
 # Used via terminal.docker_image = hermes-sandbox-company:latest
 FROM nousresearch/hermes-sandbox:desktop
@@ -15,7 +15,7 @@ ARG BLOGWATCHER_SHA256=d2f734157bbc292e77668cfbb3ad25bc4e3a6246b24949deb5d5aa8ae
 RUN curl -fsSL -o /tmp/bw.tgz "https://github.com/JulienTant/blogwatcher-cli/releases/download/${BLOGWATCHER_VERSION}/blogwatcher-cli_linux_arm64.tar.gz" \
     && echo "${BLOGWATCHER_SHA256}  /tmp/bw.tgz" | sha256sum -c - \
     && tar -xzf /tmp/bw.tgz -C /usr/local/bin blogwatcher-cli && rm /tmp/bw.tgz
-ENV BLOGWATCHER_DB=/home/hermes/shared/app/blogwatcher/blogwatcher-cli.db
+ENV BLOGWATCHER_DB=/home/hermes/shared/career/blogwatcher/blogwatcher-cli.db
 
 # `requests` for the sandbox's own Python (/usr/local/bin/python3.13; Debian's python3-requests would not be seen).
 # Workers write `import requests` by reflex and failed with ModuleNotFoundError. Pinned wheels + sha256 (PyPI, 2026-12-06).
@@ -29,10 +29,10 @@ RUN printf '%s\n' \
     && python3 -m pip install --no-cache-dir --require-hashes --only-binary=:all: --root-user-action=ignore -r /tmp/req.txt \
     && rm /tmp/req.txt
 
-# appdb CLI (copied from this repo's tools/appdb at build time)
-COPY appdb/ /opt/appdb/
-RUN ln -sf /opt/appdb/appdb /usr/local/bin/appdb
-ENV APPDB_DIR=/home/hermes/shared/app/db
+# careerdb CLI (copied from this repo's tools/careerdb at build time)
+COPY careerdb/ /opt/careerdb/
+RUN ln -sf /opt/careerdb/careerdb /usr/local/bin/careerdb
+ENV CAREERDB_DIR=/home/hermes/shared/career/db
 
 # Private file modes. docker exec starts shells with umask 0000 and Hermes does not reset it, so files the agent
 # wrote were world-writable (0666). BASH_ENV covers the per-command `bash -c`; profile.d covers the `bash -l`

@@ -1,0 +1,4 @@
+# Installed + enabled on every profile (catalog names, pinned SHAs). See docs/architecture.md.
+advanced-delegation
+inbox
+flightlog

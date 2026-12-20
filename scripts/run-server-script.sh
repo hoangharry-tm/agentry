@@ -8,5 +8,5 @@ cd "$(dirname "$0")/.."
 script=$1; shift
 [ -f "server/$script" ] || { echo "no server/$script" >&2; exit 2; }
 args=$(printf '%q ' "$@")
-COPYFILE_DISABLE=1 tar --no-xattrs -czf - --exclude __pycache__ --exclude dashboard server |
+COPYFILE_DISABLE=1 tar --no-xattrs -czf - --exclude __pycache__ --exclude careerops server |
   ssh hermes "sudo bash -c 'set -euo pipefail; d=\$(mktemp -d /root/.ship.XXXXXX); trap \"rm -rf \$d\" EXIT; tar -xzf - -C \$d; bash \$d/server/$script $args'"

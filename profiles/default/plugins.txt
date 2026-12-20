@@ -1,0 +1,3 @@
+# default (Hermes HQ)
+# community tier, pinned by catalog (0.3.0 @ 0f2ea5ad); reviewed 2026-11-25: stdlib only, no network/files/subprocess.
+hermes-session-reset-policy

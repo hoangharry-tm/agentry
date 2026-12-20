@@ -33,7 +33,7 @@ chromium-profile
 /home/hermes/**/*.sqlite3-shm
 
 # --- by decision: call audio is not backed up (transcripts are) ---
-/home/hermes/shared/app/recordings
+/home/hermes/shared/career/recordings
 
 # --- runtime noise / rebuildable ---
 *.lock

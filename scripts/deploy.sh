@@ -47,7 +47,7 @@ R
   cat <<'R'
 t=$(mktemp -d ~/.hermes/.deploy.XXXX); trap 'rm -rf "$t"' EXIT
 printf '%s' "$payload" | base64 -d | tar -xzf - -C "$t"
-mkdir -p /home/hermes/shared/app/{db,docs/pitch,packages,recordings,transcripts,blogwatcher}
+mkdir -p /home/hermes/shared/career/{db,docs/pitch,packages,recordings,transcripts,blogwatcher}
 chmod 750 /home/hermes/shared
 pre_backup=~/.hermes/backups/config.$(date -u +%Y%m%dT%H%M%SZ).pre-deploy.yaml
 cp -p ~/.hermes/config.yaml "$pre_backup"

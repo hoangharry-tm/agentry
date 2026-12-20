@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}Career Ops{% endblock %} · Career Ops</title>
+  <meta name="csrf-token" content="{{ csrf }}">
+  <meta name="htmx-config" content='{"includeIndicatorStyles":false,"defaultSettleDelay":0,"attributesToSettle":["class","width","height"],"allowEval":false,"allowScriptTags":false,"refreshOnHistoryMiss":true,"responseHandling":[{"code":"304","swap":false},{"code":"204","swap":false},{"code":"[23]..","swap":true},{"code":"4(22|09|04)","swap":true,"error":false},{"code":"[45]..","swap":false,"error":true}]}'>
+  <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+  <script src="{{ asset('theme-boot.js') }}"></script>
+  <link rel="stylesheet" href="{{ asset('css/tokens/primitives.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/tokens/semantic.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/tokens/scale.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/tokens/density.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/type.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/layout.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/components.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/pages.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/elements.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/graph.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/contact.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/company.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/filters.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/motion.css') }}">
+  <script src="{{ asset('vendor/htmx.min.js') }}" defer></script>
+  <script src="{{ asset('vendor/sse.js') }}" defer></script>
+  <script src="{{ asset('vendor/idiomorph/idiomorph-ext.min.js') }}" defer></script>
+  {% block page_scripts %}{% endblock %}
+  <script type="module" src="{{ asset('js/main.js') }}"></script>
+</head>
+{#- nav: key, label, href, g-chord letter -#}
+{% set nav_items = [("overview","Overview","/","o"),("contacts","Contacts","/contacts","c"),("jobs","Jobs","/jobs","j"),("ops","Ops","/ops","p"),("activity","Activity","/activity","a"),("companies","Companies","/companies","m"),("graph","Graph","/graph","g")] %}
+<body hx-ext="sse,morph" sse-connect="/events/stream" hx-boost="true">
+<div id="nav-progress" class="nav-progress" aria-hidden="true"><i></i></div>
+<p id="nav-announce" class="sr-only" role="status" aria-live="polite"></p>
+<a class="skip-link" href="#main">Skip to main content</a>
+<div id="app" class="app" hx-history-elt>
+<header class="topbar">
+  <a class="brand" href="/" aria-label="Career Ops, overview">
+    <svg class="brand-mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="1.5" y="1.5" width="13" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 10.5 8 5.5l3 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span class="brand-name">Career Ops</span>
+  </a>
+  <nav class="nav-top" aria-label="Primary">
+    {% for key, label, href, g in nav_items %}<a href="{{ href }}"{% if nav == key %} class="on" aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+  <span class="topbar-fill"></span>
+  <button type="button" class="cmd-trigger" id="cmd-open" aria-haspopup="dialog" aria-controls="cmdk" aria-keyshortcuts="Control+K Meta+K /">
+    <svg class="ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.5 10.5 3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <span class="cmd-label">Search or jump to</span><span class="sr-only"> (command bar)</span>
+    <kbd class="cmd-kbd" data-kbd-mod>Ctrl K</kbd>
+  </button>
+  <div id="counters" class="counters" hx-get="/counters" hx-trigger="sse:overview throttle:1s" hx-swap="morph:innerHTML">{% include "partials/counters.html" %}</div>
+  <span id="live-dot" class="live" data-state="connecting" title="Live updates"><i></i><span class="live-label">connecting</span></span>
+  <div class="tools" role="group" aria-label="Display">
+    <button type="button" class="tool" data-toggle="theme" aria-label="Theme: system" title="Theme: system (click to change)">
+      <svg class="ico ico-auto" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2.75a5.25 5.25 0 0 1 0 10.5z" fill="currentColor"/></svg>
+      <svg class="ico ico-light" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M12.6 3.4l-1 1M4.4 11.6l-1 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <svg class="ico ico-dark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+    </button>
+    <button type="button" class="tool" data-toggle="density" aria-label="Density: comfortable" aria-pressed="false" title="Density (click to change)">
+      <svg class="ico ico-roomy" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2" y="2" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2 8h12" stroke="currentColor" stroke-width="1.5"/></svg>
+      <svg class="ico ico-tight" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2" y="2" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2 5.5h12M2 8h12M2 10.5h12" stroke="currentColor" stroke-width="1"/></svg>
+    </button>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+  {% block main %}{% endblock %}
+</main>
+<nav class="nav-bottom" aria-label="Primary (mobile)">
+  {% for key, label, href, g in nav_items[:4] %}
+  <a href="{{ href }}"{% if nav == key %} class="on" aria-current="page"{% endif %}>
+    <svg class="ico-lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">{% if key == "overview" %}<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>{% elif key == "contacts" %}<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>{% elif key == "jobs" %}<rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5v-2a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5.5v2M3.5 13h17"/>{% else %}<path d="M3 12h4l2.5-7 5 14 2.5-7H21"/>{% endif %}</svg>
+    <span>{{ label }}</span>
+  </a>
+  {% endfor %}
+  <button type="button" id="more-open" class="{{ 'on' if nav in ('activity','companies','graph') }}" aria-expanded="false" aria-controls="more-sheet"{% if nav in ('activity','companies','graph') %} aria-current="true"{% endif %}>
+    <svg class="ico-lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle class="dot" cx="5.5" cy="12" r="1.25"/><circle class="dot" cx="12" cy="12" r="1.25"/><circle class="dot" cx="18.5" cy="12" r="1.25"/></svg>
+    <span>More</span>
+  </button>
+</nav>
+<div id="more-sheet" class="more-sheet" hidden>
+  <nav aria-label="More pages">
+    {% for key, label, href, g in nav_items[4:] %}<a href="{{ href }}"{% if nav == key %} class="on" aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+  <div class="more-tools" role="group" aria-label="Display">
+    <button type="button" class="btn" data-toggle="theme"><span data-theme-label>Theme: system</span></button>
+    <button type="button" class="btn" data-toggle="density" aria-pressed="false"><span data-density-label>Density: comfortable</span></button>
+  </div>
+</div>
+</div>
+
+<div id="cmdk" class="cmdk" hidden>
+  <div class="overlay" data-overlay-close></div>
+  <div class="cmdk-panel" role="dialog" aria-modal="true" aria-label="Command bar">
+    <div class="cmdk-input-row">
+      <svg class="ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.5 10.5 3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <input id="cmdk-input" class="cmdk-input" type="text" name="q" role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-autocomplete="list" aria-label="Search contacts, companies and jobs, or jump to a page" placeholder="Search or jump to…" autocomplete="off" spellcheck="false" maxlength="100"
+             hx-get="/search" hx-trigger="input changed delay:180ms" hx-target="#cmdk-results" hx-select=".search-groups" hx-swap="innerHTML" hx-sync="this:replace" hx-push-url="false">
+      <kbd>esc</kbd>
+    </div>
+    <div id="cmdk-list" class="cmdk-list" role="listbox" aria-label="Results">
+      <div class="cmdk-group" role="group" aria-label="Go to" data-cmd-group>
+        <div class="cmdk-heading" aria-hidden="true">Go to</div>
+        {% for key, label, href, g in nav_items %}<a class="cmdk-item" role="option" href="{{ href }}" data-label="{{ label|lower }}"><span>{{ label }}</span><span class="cmdk-hint"><kbd>g</kbd><kbd>{{ g }}</kbd></span></a>{% endfor %}
+      </div>
+      <div class="cmdk-group" role="group" aria-label="Views and actions" data-cmd-group>
+        <div class="cmdk-heading" aria-hidden="true">Views and actions</div>
+        <a class="cmdk-item" role="option" href="/contacts?view=due" data-label="follow-ups due contacts"><span>Follow-ups due</span></a>
+        <a class="cmdk-item" role="option" href="/contacts?layout=board" data-label="contacts stage board"><span>Contacts stage board</span></a>
+        <a class="cmdk-item" role="option" href="/jobs?view=table&amp;status=ready_to_submit" data-label="jobs ready to submit"><span>Jobs ready to submit</span></a>
+        <a class="cmdk-item" role="option" href="/jobs?view=table&amp;status=awaiting_approval" data-label="jobs awaiting approval"><span>Jobs awaiting approval</span></a>
+        <button type="button" class="cmdk-item" role="option" data-cmd-action="theme" data-label="switch theme light dark system"><span>Switch theme</span></button>
+        <button type="button" class="cmdk-item" role="option" data-cmd-action="density" data-label="switch density compact comfortable"><span>Switch density</span></button>
+        <button type="button" class="cmdk-item" role="option" data-cmd-action="help" data-label="keyboard shortcuts help"><span>Keyboard shortcuts</span><span class="cmdk-hint"><kbd>?</kbd></span></button>
+      </div>
+      <div id="cmdk-results" class="cmdk-results" aria-live="polite"></div>
+    </div>
+    <div class="cmdk-foot" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>esc</kbd> close</span></div>
+  </div>
+</div>
+
+<div id="help" class="cmdk help" hidden>
+  <div class="overlay" data-overlay-close></div>
+  <div class="cmdk-panel" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="help-head"><h2 id="help-title">Keyboard shortcuts</h2><button type="button" class="btn ghost" data-overlay-close>Close</button></div>
+    <div class="help-body">
+      <section aria-labelledby="hk-1"><h3 id="hk-1">Anywhere</h3><dl>
+        <div><dt><kbd data-kbd-mod>Ctrl K</kbd> or <kbd>/</kbd></dt><dd>Command bar: search or jump</dd></div>
+        <div><dt><kbd>?</kbd></dt><dd>This help</dd></div>
+        <div><dt><kbd>Esc</kbd></dt><dd>Close overlay</dd></div>
+      </dl></section>
+      <section aria-labelledby="hk-2"><h3 id="hk-2">Go to</h3><dl>
+        {% for key, label, href, g in nav_items %}<div><dt><kbd>g</kbd> <kbd>{{ g }}</kbd></dt><dd>{{ label }}</dd></div>{% endfor %}
+      </dl></section>
+      <section aria-labelledby="hk-3"><h3 id="hk-3">Lists and tables</h3><dl>
+        <div><dt><kbd>j</kbd> / <kbd>k</kbd></dt><dd>Next / previous row</dd></div>
+        <div><dt><kbd>Enter</kbd></dt><dd>Open the row</dd></div>
+        <div><dt><kbd>x</kbd> / <kbd>Space</kbd></dt><dd>Select the focused row</dd></div>
+        <div><dt><kbd>/</kbd> / <kbd>f</kbd></dt><dd>Filter lists: search box / add a filter (command bar: Ctrl K)</dd></div>
+        <div><dt><kbd>e</kbd></dt><dd>Edit this record</dd></div>
+        <div><dt><kbd>Esc</kbd></dt><dd>Clear row selection</dd></div>
+      </dl></section>
+    </div>
+  </div>
+</div>
+
+<dialog id="edit-drawer" class="drawer-panel edit-drawer" aria-labelledby="edit-drawer-title">
+  <div class="drawer-head">
+    <div class="drawer-heading"><h2 id="edit-drawer-title" class="drawer-title" tabindex="-1">Edit</h2></div>
+    <button type="button" class="btn ghost drawer-close" data-close-dialog>Close</button>
+  </div>
+  <div id="edit-drawer-body" class="drawer-body"></div>
+</dialog>
+
+<span id="toast-sink" hidden hx-trigger="sse:toast"></span>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+</body>
+</html>

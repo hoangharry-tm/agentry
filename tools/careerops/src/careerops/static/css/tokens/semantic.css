@@ -1,0 +1,106 @@
+/* Career Ops T2 semantic colour roles. ONE block: every role is light-dark(<light>, <dark>), driven by color-scheme.
+   Components read only these names (never the --n-/--a-/--pos-... primitives in primitives.css).
+   Scheme: follows the system (prefers-color-scheme) unless <html data-theme="light|dark"> forces it.
+   Needs light-dark(): Chromium 123+, Safari 17.5+, Firefox 120+ (private tool, evergreen browsers).
+
+   Surface roles (higher = more elevated; in dark each step is >= .035 L apart):
+     --surface-0  page canvas
+     --surface-1  panel: cards, tables, board columns
+     --surface-2  raised: hover rows, inputs, nested wells
+     --surface-3  float: popover, command bar, drawer (light: same as panel, separated by --shadow-2)
+   Text has 3 levels + disabled. Borders: subtle = hairline, default = controls (>= 3:1), strong = hover/emphasis. */
+:root { color-scheme: light dark; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+:root {
+  /* surfaces */
+  --surface-0: light-dark(var(--n-950), var(--n-150));
+  --surface-1: light-dark(var(--n-990), var(--n-190));
+  --surface-2: light-dark(var(--n-920), var(--n-232));
+  --surface-3: light-dark(var(--n-990), var(--n-278));
+
+  /* text */
+  --text-primary: light-dark(var(--n-185), var(--n-960));
+  --text-secondary: light-dark(var(--n-420), var(--n-800));
+  --text-tertiary: light-dark(var(--n-470), var(--n-700));
+  --text-disabled: light-dark(var(--n-700-soft), var(--n-520));
+
+  /* borders */
+  --border-subtle: light-dark(var(--n-870), var(--n-300));
+  --border-default: light-dark(var(--n-600), var(--n-520));
+  --border-strong: light-dark(var(--n-420), var(--n-640));
+
+  /* accent: the only amber. Focus, selected, current tab, live. Never status. */
+  --accent: light-dark(var(--a-600), var(--a-400));
+  --accent-text: light-dark(var(--a-800), var(--a-300));
+  --accent-wash: light-dark(oklch(.955 .022 92), oklch(.225 .035 92));
+  --action-bg: light-dark(var(--n-185), var(--n-960));
+  --action-fg: light-dark(var(--n-990), var(--n-150));
+  --action-hover: light-dark(var(--n-420), var(--n-800));
+  --link-hover: light-dark(var(--a-800), var(--a-300));
+  --focus-ring: var(--accent);
+  --selection-bg: light-dark(var(--a-200), var(--a-800));
+  --selection-fg: light-dark(var(--n-185), var(--n-960));
+  --inverse-bg: light-dark(var(--n-185), var(--n-960));
+  --inverse-fg: light-dark(var(--n-950), var(--n-150));
+  --viz-base: var(--n-600);
+
+  /* interaction state layers: overlays that work on every surface */
+  --state-hover: light-dark(oklch(.185 .006 65 / .05), oklch(.96 .006 65 / .06));
+  --state-active: light-dark(oklch(.185 .006 65 / .09), oklch(.96 .006 65 / .10));
+  --state-selected: color-mix(in oklab, var(--accent) 14%, transparent);  /* pair with a 2px inset accent bar on rows/cards */
+  --state-disabled-opacity: .45;
+
+  /* signals: pos = good outcome, neg = failed/overdue, warn = due soon/needs attention, info = neutral information,
+     agent = machine activity (never people or edges). Warn never sits next to accent without a glyph. */
+  --positive-bg: light-dark(var(--pos-100), var(--pos-950));
+  --positive-fg: light-dark(var(--pos-800), var(--pos-300));
+  --positive-border: light-dark(var(--pos-600), var(--pos-400));
+  --negative-bg: light-dark(var(--neg-100), var(--neg-950));
+  --negative-fg: light-dark(var(--neg-800), var(--neg-300));
+  --negative-border: light-dark(var(--neg-600), var(--neg-400));
+  --warning-bg: light-dark(var(--warn-100), var(--warn-950));
+  --warning-fg: light-dark(var(--warn-800), var(--warn-300));
+  --warning-border: light-dark(var(--warn-600), var(--warn-400));
+  --info-bg: light-dark(var(--info-100), var(--info-950));
+  --info-fg: light-dark(var(--info-800), var(--info-300));
+  --info-border: light-dark(var(--info-600), var(--info-400));
+  --agent-bg: light-dark(var(--agent-100), var(--agent-950));
+  --agent-fg: light-dark(var(--agent-800), var(--agent-300));
+  --agent-border: light-dark(var(--agent-600), var(--agent-400));
+  --neutral-bg: light-dark(var(--n-920), var(--n-232));
+  --neutral-fg: light-dark(var(--n-420), var(--n-800));
+  --neutral-border: light-dark(var(--n-600), var(--n-520));
+  --danger-solid: light-dark(var(--neg-700), var(--neg-400));
+  --danger-on: light-dark(var(--n-990), var(--n-150));
+
+  /* lifecycle: neutral ordered ramp (outline -> tint -> solid inverse) */
+  --life-1-bg: light-dark(var(--n-920), var(--n-232));
+  --life-1-fg: light-dark(var(--n-185), var(--n-800));
+  --life-1-border: light-dark(var(--n-600), var(--n-520));
+  --life-2-bg: light-dark(var(--n-870), var(--n-300));
+  --life-2-fg: light-dark(var(--n-185), var(--n-960));
+  --life-2-border: light-dark(var(--n-420), var(--n-640));
+  --life-3-bg: light-dark(var(--n-185), var(--n-960));
+  --life-3-fg: light-dark(var(--n-990), var(--n-150));
+  --life-3-border: light-dark(var(--n-185), var(--n-960));
+
+  /* data-viz: its own namespace, never signal tokens. Each category also gets a dash + width (see scale.css --viz-dash-*, --viz-w-*).
+     1 blue (introduced/referred), 2 orange (reports-to), 3 bright neutral (in touch), 4 dim neutral (works-at/posted-by),
+     5 teal (knows/colleague), 6 magenta (reserve). Colour-blind checked in design/wave7/audit/color.md (1 vs 2 deut dE >= 10). */
+  --viz-1: light-dark(oklch(.520 .130 250), oklch(.740 .120 245));
+  --viz-2: light-dark(oklch(.560 .120 65), oklch(.780 .130 70));
+  --viz-3: light-dark(oklch(.380 .006 65), oklch(.800 .006 65));
+  --viz-4: light-dark(oklch(.700 .006 65), oklch(.620 .006 65));
+  --viz-5: light-dark(oklch(.520 .100 190), oklch(.760 .110 185));
+  --viz-6: light-dark(oklch(.520 .130 335), oklch(.740 .120 335));
+
+  /* elevation (light-dark works inside the colour stops, so no media-query copy is needed). Dark prefers borders: shadow-1 is invisible. */
+  --shadow-1: 0 1px 2px light-dark(oklch(.25 .02 65 / .07), transparent), 0 0 0 1px light-dark(oklch(.25 .02 65 / .03), transparent);
+  --shadow-2: 0 8px 24px light-dark(oklch(.25 .02 65 / .14), oklch(0 0 0 / .5));
+  --shadow-sheet: 0 -8px 24px oklch(0 0 0 / .25);
+  --overlay: light-dark(oklch(.22 .01 65 / .40), oklch(0 0 0 / .62));
+}
+
+::selection { background: var(--selection-bg); color: var(--selection-fg); }

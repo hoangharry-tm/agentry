@@ -1,0 +1,12 @@
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@hire.lever.co header.s=s1;
+       spf=pass smtp.mailfrom=hire.lever.co
+From: Lever <jobs@hire.lever.co>
+To: jobmail@example.com
+Subject: New roles you may like
+Date: Wed, 25 Nov 2026 01:36:33 +0000
+Message-ID: <ats_marketing@test>
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<html><body>Check out openings <a href="https://jobs.lever.co/x">here</a></body></html>

@@ -1,0 +1,8 @@
+[
+  {"name": "career-applications", "platform": "discord", "bot_profile": "career-exec", "guild_id": "200000000000000000", "chat_id": "3000000000000000003", "profile": "career-apps"},
+  {"name": "career-portfolio", "platform": "discord", "bot_profile": "career-exec", "guild_id": "200000000000000000", "chat_id": "3000000000000000004", "profile": "career-portfolio"},
+  {"name": "career-job-board", "platform": "discord", "bot_profile": "career-exec", "guild_id": "200000000000000000", "chat_id": "3000000000000000005", "profile": "career-scout"},
+  {"name": "career-networking", "platform": "discord", "bot_profile": "career-exec", "guild_id": "200000000000000000", "chat_id": "3000000000000000006", "profile": "career-network"},
+  {"name": "career-call-recordings", "platform": "discord", "bot_profile": "career-exec", "guild_id": "200000000000000000", "chat_id": "3000000000000000007", "profile": "career-network"},
+  {"name": "career-interview-prep", "platform": "discord", "bot_profile": "career-exec", "guild_id": "200000000000000000", "chat_id": "3000000000000000008", "profile": "career-interview"}
+]

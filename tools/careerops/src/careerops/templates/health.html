@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_macros.html" import live, dot, banner, empty with context %}
+{% block title %}Health{% endblock %}
+{% block main %}
+<header class="page-head">
+  <div class="page-title">
+    <h1>Health</h1>
+    <p class="page-sub">{% if health.known %}{{ health.counts.crit }} critical · {{ health.counts.warn }} warning · {{ health.counts.ok }} ok{% if health.counts.unknown %} · {{ health.counts.unknown }} unknown{% endif %}{% else %}No health snapshot yet{% endif %}</p>
+  </div>
+  <div class="page-actions"><a class="btn tertiary" href="/ops">Ops</a></div>
+</header>
+{% block live %}
+<div id="live" class="sections" {{ live(["kanban"], "30s") }}>
+  {% if not health.known %}
+    {{ empty("No health snapshot available", "The ops-health cron job has not written one yet, or the snapshotter is not copying it.") }}
+  {% else %}
+    {% if health.stale %}{{ banner("warning", "Health data is stale" ~ (" (" ~ (health.age_secs // 60) ~ " min old)" if health.age_secs is not none else "") ~ ". The ops-health cron job may have stopped.") }}{% endif %}
+    <section class="ov-sec section" aria-labelledby="h-sig">
+      <div class="section-head"><h2 id="h-sig">Signals</h2><span class="section-meta">{{ dot(health.tone, health.overall) }}{% if health.age_secs is not none %} · updated {{ (health.age_secs // 60) }} min ago{% endif %}</span></div>
+      <ul class="rows" role="list">
+        {% for x in health.signals %}
+        <li class="rows-item"><span class="rows-link">
+          <span class="rows-main">{{ dot(x.tone) }} <b>{{ x.id }}</b><span class="rows-note">{{ x.reason }}</span></span>
+          <span class="rows-end"><span class="rows-meta">{{ x.status }}</span></span>
+        </span></li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}
+{% endblock %}

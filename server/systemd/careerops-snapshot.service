@@ -1,0 +1,52 @@
+[Unit]
+Description=Career Ops snapshotter (copies kanban.db + cron/governor state for the dashboard; no network)
+
+[Service]
+Type=simple
+User=hermes
+Group=hermes
+ExecStart=/usr/bin/python3 -I /opt/careerops/current/snapshot.py
+Environment=SNAPSHOT_DIR=/var/lib/careerops/snap
+StateDirectory=careerops careerops/snap
+StateDirectoryMode=0750
+Restart=on-failure
+RestartSec=5
+
+# Read-only view of /home; secret files are hidden by the generated drop-in 10-hide-secrets.conf
+# (written by scripts/deploy-careerops.sh from a scan of ~/.hermes).
+UMask=0027
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+InaccessiblePaths=-/home/hermes/.hermes/backups
+InaccessiblePaths=-/home/hermes/.hermes/sessions
+InaccessiblePaths=-/home/hermes/.hermes/memories
+InaccessiblePaths=-/home/hermes/.ssh
+InaccessiblePaths=-/run/user
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+PrivateIPC=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+RestrictAddressFamilies=AF_UNIX
+MemoryMax=128M
+TasksMax=8
+
+[Install]
+WantedBy=multi-user.target

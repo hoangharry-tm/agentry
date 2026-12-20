@@ -1,0 +1,70 @@
+[Unit]
+Description=Career Ops dashboard (tailnet-only via tailscale serve -> unix socket /run/careerops/app.sock)
+After=network-online.target careerops-snapshot.service
+Wants=careerops-snapshot.service
+
+[Service]
+Type=simple
+User=hermes
+Group=hermes
+EnvironmentFile=/etc/careerops/careerops.env
+Environment=PATH=/usr/bin:/bin
+Environment=CAREEROPS_CAREERDB_DIR=/home/hermes/shared/career/db
+Environment=CAREEROPS_CAREERDB_BIN=/opt/careerops/current/careerdb/careerdb
+Environment=CAREEROPS_KANBAN_DB=/var/lib/careerops/snap/kanban.db
+Environment=CAREEROPS_HERMES_HOME=/var/lib/careerops/snap/hermes
+Environment=CAREEROPS_TRUST_FORWARDED_HOST=true
+# dashboard-only state (saved views, bulk-undo snapshots), 0700 hermes; agents' sandbox never mounts it
+Environment=CAREEROPS_STATE_DIR=/var/lib/careerops-state
+Environment=HOME=/tmp
+WorkingDirectory=/opt/careerops/current
+# Unix socket only: the dir is 0700 hermes, so only hermes-uid processes and root (tailscaled) can connect;
+# agent sandbox containers and other users cannot reach it, and the process has no IP networking at all.
+ExecStart=/opt/careerops/current/app/.venv/bin/uvicorn careerops.app:app --uds /run/careerops/app.sock \
+  --loop uvloop --http httptools --workers 1 --no-server-header
+RuntimeDirectory=careerops
+RuntimeDirectoryMode=0700
+StateDirectory=careerops-state
+StateDirectoryMode=0700
+Restart=on-failure
+RestartSec=3
+
+# --- sandbox: sees only the career DB (rw), the snapshot dir (ro) and the packages dir (ro); no ~/.hermes, no secrets ---
+UMask=0027
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=tmpfs
+BindPaths=/home/hermes/shared/career/db
+BindReadOnlyPaths=/var/lib/careerops/snap
+# read-only: the Chrome extension API serves fill_plan.json + PDFs from here, never writes ("-" = skip if missing)
+BindReadOnlyPaths=-/home/hermes/shared/career/packages
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateIPC=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RemoveIPC=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+RestrictAddressFamilies=AF_UNIX
+PrivateNetwork=yes
+MemoryMax=512M
+CPUQuota=100%
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

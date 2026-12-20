@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% from "_macros.html" import bulk_check, bulk_bar, live, badge, dot, changed, pager, th, sort_ctl, date_cell, filter_bar, filter_field, button, empty, table_empty, segmented, cond_field, view_bar, meter with context %}
+{#- top level (not inside block main) so the nested {% block live %} can see these when rendered alone -#}
+{#- warmth is a word, never a pill or a hue: weight carries hot > warm > cold (the signal budget is spent on overdue). -#}
+{% macro warmth_mark(w) -%}{% if w %}<span class="ct-warm" data-w="{{ w }}">{{ w }}</span>{% endif %}{%- endmacro %}
+{#- cadence cell: ONE signal per row. `loud` = this row's signal (tone + glyph, never hue alone); otherwise the same words in neutral text. -#}
+{% macro cadence_mark(cd, loud=True) -%}<span class="ct-cad"{% if loud %} data-tone="{{ cd.tone }}"{% endif %}>{% if loud and cd.tone == 'negative' %}<span class="ct-cad-g" aria-hidden="true">◆</span>{% elif loud and cd.tone == 'warning' %}<span class="ct-cad-g" aria-hidden="true">●</span>{% endif %}{{ cd.text }}</span>{%- endmacro %}
+{% set active = state.active or f.view != 'all' %}
+{% block title %}Contacts{% endblock %}
+{% block main %}
+<header class="page-head">
+  <div class="page-title">
+    <h1>Contacts</h1>
+    <p id="page-sub" class="page-sub">{% if layout == 'board' %}{{ board.values()|map('length')|sum }} on the stage board{% else %}{{ data.total }} {{ 'match' if active else 'total' }}{% endif %}{% if f.view != 'all' %} · {{ views[f.view][0] }}{% endif %}{% if described %} · {{ described }}{% endif %}</p>
+  </div>
+  <div class="page-actions">
+    {{ segmented([("Table", qurl('/contacts', params, layout=None), layout == 'table'), ("Stage board", qurl('/contacts', params, layout='board'), layout == 'board')], "Layout") }}
+    {{ button("Export CSV", "secondary", href=qurl('/contacts.csv', params, layout=None, page=None)) }}
+  </div>
+</header>
+<div class="scroll-x ct-views">
+  {% set view_items = [] %}{% for k, v in views.items() %}{% set _ = view_items.append((v[0], qurl('/contacts', {'layout': params.get('layout')}, view=(k if k != 'all' else None)), f.view == k)) %}{% endfor %}
+  {{ segmented(view_items, "Built-in views") }}
+</div>
+<details class="filterbar" {{ 'open' if state.active }}>
+  <summary><span>Filters</span>{% if state.count %}<span class="filter-count num">{{ state.count }}</span>{% endif %}</summary>
+{% call filter_bar("/contacts", "Filter contacts", reset=qurl('/contacts', {}, layout=('board' if layout == 'board' else None), view=(f.view if f.view != 'all' else None)), hidden={"layout": ("board" if layout == "board" else ""), "view": (f.view if f.view != "all" else ""), "sort": params.get("sort"), "dir": params.get("dir")}, oob="#page-sub,#view-bar") %}
+  {{ filter_field("Search", "q", state.q, type="search", bare=True, grow=True, placeholder="Search or warmth:hot", attrs={"data-filter-q": "", "aria-keyshortcuts": "/", "title": "Search, or combine filters: warmth:hot cadence:overdue touched:<30d strength:>=60"}) }}
+  {% if layout == 'table' %}{{ cond_field(spec.get("stage"), state, counts) }}{% endif %}
+  {{ cond_field(spec.get("warmth"), state, counts) }}
+  {{ cond_field(spec.get("type"), state, counts) }}
+  {{ cond_field(spec.get("company"), state, counts) }}
+  {{ cond_field(spec.get("company.target_status"), state, counts) }}
+  {{ cond_field(spec.get("cadence"), state, counts) }}
+  <details class="more-filters"{% for k in ["company.tier", "school", "title", "tags", "has_email", "next_action", "last_touch", "strength", "keep_in_touch", "links"] %}{% if state.cond(k) %} open{% endif %}{% endfor %}>
+    <summary>More filters</summary>
+    <div class="filters-more">
+      {{ cond_field(spec.get("company.tier"), state, counts) }}
+      {{ cond_field(spec.get("school"), state) }}
+      {{ cond_field(spec.get("title"), state) }}
+      {{ cond_field(spec.get("tags"), state, counts) }}
+      {{ cond_field(spec.get("has_email"), state) }}
+      {{ cond_field(spec.get("next_action"), state) }}
+      {{ cond_field(spec.get("last_touch"), state) }}
+      {{ cond_field(spec.get("strength"), state) }}
+      {{ cond_field(spec.get("keep_in_touch"), state) }}
+      {{ cond_field(spec.get("links"), state) }}
+    </div>
+  </details>
+{% endcall %}
+</details>
+{{ view_bar("contacts", "/contacts", state, chips, params, page_query, saved_views("contacts", params), add_fields, counts=counts) }}
+
+{% block live %}
+<div id="live" {{ live(["contacts","drafts"]) }}>
+{% if layout == 'board' %}
+  <div class="board" aria-label="Contacts by stage">
+    {% for s, rows in board.items() %}
+    <section class="col{{ ' is-empty' if not rows }}"><h2 class="eyebrow col-title"><a href="{{ qurl('/contacts', {}, stage=s) }}">{{ s|label }}</a> <span class="count">{{ rows|length }}</span></h2>
+      {% for c in rows %}<a class="kcard ct-card" href="/contacts/{{ c.id }}"><b class="kcard-title truncate" title="{{ c.name }}">{{ c.name }}</b>{% if c.company or c.title %}<span class="kcard-co truncate" title="{{ c.title or '' }}{{ ' · ' if c.title and c.company }}{{ c.company or '' }}">{{ c.company or c.title }}</span>{% endif %}<span class="ct-card-row">{{ warmth_mark(c.warmth) }}{% if c.next_action_date %}<span class="ct-card-date num{{ ' is-over' if c.overdue }}" title="Next action{{ ' (overdue)' if c.overdue }}">{{ c.next_action_date }}</span>{% endif %}</span></a>{% endfor %}
+    </section>
+    {% endfor %}
+  </div>
+  <p class="muted small">Stage changes are made on the contact page. Dormant contacts have no lane: <a href="{{ qurl('/contacts', {}, stage='dormant') }}">show dormant</a>.</p>
+{% else %}
+  {% set cols = [("name","Name"),("company","Company"),("stage","Stage"),("strength","Strength"),("last_touch","Last touch"),("cadence","Keep in touch"),("next_action","Next action"),("links","Links")] %}
+  {{ sort_ctl(cols + [("warmth", "Warmth")], f.sort, f.dir, '/contacts', params) }}
+  <div class="dt-wrap table-region" data-rows><table class="dt table-stack ct-table"><caption class="sr-only">Contacts, sorted by {{ f.sort }} {{ f.dir }}</caption>
+    <thead><tr>{{ bulk_check() }}{% for k, label in cols %}{{ th(label, k, f.sort, f.dir, '/contacts', params) }}{% endfor %}{{ th('Tags') }}</tr></thead>
+    <tbody>
+    {% for c in data.rows %}
+    {%- set sig = "cad" if c.cadence.tone in ("negative", "warning") else ("next" if c.overdue else "") -%}
+    <tr data-row tabindex="-1" data-href="/contacts/{{ c.id }}">{{ bulk_check(c.id, "Select " ~ c.name) }}
+      <td class="cell-primary"><a class="truncate" href="/contacts/{{ c.id }}" title="{{ c.name }}">{{ c.name }}</a><span class="cell-sub truncate">{{ c.title or '' }}</span></td>
+      <td class="cell-text" data-label="Company">{% if c.company_id %}<a class="truncate" href="/companies/{{ c.company_id }}" title="{{ c.company }}">{{ c.company }}</a>{% endif %}</td>
+      <td class="ct-wide" data-label="Stage"><span class="ct-sw">{{ badge(c.stage) }}</span></td>
+      <td class="ct-wide" data-label="Strength"><span class="ct-str" title="{{ c.bucket|capitalize }} relationship">{{ meter(c.strength, 100, "Relationship strength: " ~ c.bucket) }}{{ warmth_mark(c.warmth) }}</span></td>
+      <td class="num" data-label="Last touch" title="{% if c.changed %}changed by {{ c.changed.actor }} {{ c.changed.at|ago }}{% endif %}"><span class="ct-fresh">{{ c.last_touch_at|ago }}</span></td>
+      <td class="ct-wide" data-label="Keep in touch">{{ cadence_mark(c.cadence, sig == "cad") }}</td>
+      <td data-label="Next"><span class="ct-nextcell">{% if c.next_label or c.next_action_date %}{% if c.next_label and c.next_label != 'Follow up' %}<span>{{ c.next_label }}</span>{% endif %}{% if c.next_action_date or c.next_label == 'Follow up' %}{{ date_cell(c.next_action_date, sig == "next") }}{% endif %}{% else %}<span class="muted">—</span>{% endif %}</span></td>
+      <td class="num" data-label="Links">{% if c.links %}{{ c.links }}{% else %}<span class="muted">0</span>{% endif %}</td>
+      <td class="cell-text" data-label="Tags">{% for t in (c.tags or '').split(',') if t %}<span class="tag">{{ t }}</span> {% endfor %}</td>
+    </tr>
+    {% else %}{{ table_empty(10, "No contacts match" if active else "No contacts yet", "Try clearing a filter." if active else "Contacts appear here as the career team finds them.", "/contacts" if active else None, "Reset filters") }}{% endfor %}
+    </tbody></table></div>
+  {{ pager(f, '/contacts', data.total, data.pages) }}
+  {{ bulk_bar('contacts', bulk_actions('contacts'), data.total, current_query('contacts', params), 'contacts') }}
+{% endif %}
+</div>
+{% endblock %}
+{% endblock %}

@@ -1,0 +1,89 @@
+{#- Connections panel body. Context: c, links, link_options, link_kinds, ego_html, warm_paths, suggested, errs (optional). -#}
+{% from "_macros.html" import select_field, textarea_field, field, button, icon, multiselect_field with context %}
+{% set errs = errs or {} %}
+{% macro link_row(l) %}
+    <li class="ct-link">
+      <span class="ct-link-text"><span class="muted">{{ l.phrase }}</span> <a href="/contacts/{{ l.other_id }}">{{ l.other_name }}</a>{% if l.other_company %} <span class="muted">· {{ l.other_company }}</span>{% endif %}{% if l.note %}<span class="ct-link-note">{{ l.note }}</span>{% endif %}{% if l.mutuals %}<span class="ct-link-note" title="{{ l.mutuals|join(', ') }}">{{ l.mutuals|length }} mutual: {{ l.mutuals[:2]|join(', ') }}{{ ' …' if l.mutuals|length > 2 }}</span>{% endif %}</span>
+      <span class="ct-link-act">{{ button("Edit", "tertiary", size="sm", attrs={"popovertarget": "pop-le-" ~ l.id, "aria-label": "Edit connection to " ~ l.other_name}) }}</span>
+      <div id="pop-le-{{ l.id }}" popover class="ct-sheet" role="dialog" aria-label="Edit connection to {{ l.other_name }}">
+        <form hx-post="/contacts/{{ c.id }}/links/edit" hx-target="#connections" hx-swap="outerHTML">
+          <h3 class="ct-pop-h">Connection to {{ l.other_name }}</h3>
+          <input type="hidden" name="a" value="{{ l.a }}"><input type="hidden" name="b" value="{{ l.b }}"><input type="hidden" name="kind" value="{{ l.kind }}">
+          {{ select_field("Relationship", "new_kind", link_kinds, value=l.kind, id="le-kind-" ~ l.id) }}
+          {{ textarea_field("Note", "note", l.note or "", rows=2, id="le-note-" ~ l.id, attrs={"maxlength": 300}) }}
+          <div class="ct-form-actions">{{ button("Save", "primary", type="submit") }}</div>
+        </form>
+        <form class="ct-unlink" hx-post="/contacts/{{ c.id }}/unlink" hx-target="#connections" hx-swap="outerHTML" hx-sync="this:drop" hx-confirm="Remove this connection?" data-opt="remove" data-opt-target="closest:.ct-link">
+          <input type="hidden" name="a" value="{{ l.a }}"><input type="hidden" name="b" value="{{ l.b }}"><input type="hidden" name="kind" value="{{ l.kind }}">
+          {{ button("Remove connection", "danger", type="submit", size="sm", attrs={"aria-label": "Remove connection to " ~ l.other_name}) }}
+        </form>
+      </div>
+    </li>
+{% endmacro %}
+<section id="connections" class="section ct-conn" aria-labelledby="conn-h">
+  <div class="section-head">
+    <h2 id="conn-h">Connections</h2><span class="section-meta">{{ links|length }}</span>
+    <span class="ct-conn-act">{{ button("Add", "tertiary", size="sm", attrs={"popovertarget": "pop-link", "aria-label": "Add connection"}) }}</span>
+  </div>
+  <div class="card">
+  {% if errs %}<p class="field-error ct-form-error" role="alert">{{ icon('alert') }}<span>Could not save the connection: {{ errs.values()|first }}</span></p>{% endif %}
+  {% if warm_paths %}
+  <h3 class="ct-sub-h ct-first">Warm paths in</h3>
+  <ul class="ct-links ct-paths">
+    {% for p in warm_paths %}
+    <li class="ct-link">
+      <span class="ct-link-text"><a href="/contacts/{{ p.via.id }}">{{ p.via.name }}</a>{% if p.via.company %} <span class="muted">· {{ p.via.company }}</span>{% endif %}<span class="ct-link-note">{{ c.name.split(' ')[0] }} {{ p.phrase }} {{ p.via.name.split(' ')[0] }} · {{ p.via.warmth }}, strength {{ p.via.strength }}</span></span>
+      {{ button("Ask for intro", "secondary", size="sm", attrs={"data-ask-intro": "", "data-via": p.via.name, "data-target": c.name, "data-intro": p.intro, "aria-label": "Ask " ~ p.via.name ~ " for an intro to " ~ c.name}) }}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if links %}
+  <h3 class="ct-sub-h">{{ c.name.split(' ')[0] }} is linked to</h3>
+  <ul class="ct-links">
+    {% for l in links[:5] %}{{ link_row(l) }}{% endfor %}
+  </ul>
+  {% if links|length > 5 %}<details class="ct-more-links"><summary>Show {{ links|length - 5 }} more</summary><ul class="ct-links">{% for l in links[5:] %}{{ link_row(l) }}{% endfor %}</ul></details>{% endif %}
+  {% else %}<p class="muted small">No recorded connections to other contacts yet.</p>{% endif %}
+
+  {% macro sugg_row(s) %}
+    <li class="ct-link">
+      <span class="ct-link-text"><a href="/contacts/{{ s.id }}">{{ s.name }}</a>{% if s.company %} <span class="muted">· {{ s.company }}</span>{% endif %}<span class="ct-link-note">{{ s.reason }}</span></span>
+      <form hx-post="/contacts/{{ c.id }}/links" hx-target="#connections" hx-swap="outerHTML" hx-sync="this:drop" data-opt="remove" data-opt-target="closest:li">
+        <input type="hidden" name="other" value="{{ s.id }}"><input type="hidden" name="kind" value="{{ s.kind }}">
+        {{ button("Confirm", "secondary", type="submit", size="sm", attrs={"aria-label": "Confirm link to " ~ s.name}) }}
+      </form>
+    </li>
+  {% endmacro %}
+  {% if suggested %}
+  <h3 class="ct-sub-h">Suggested</h3>
+  <ul class="ct-links ct-sugg">
+    {% for s in suggested[:2] %}{{ sugg_row(s) }}{% endfor %}
+  </ul>
+  {% if suggested|length > 2 %}<details class="ct-more-links"><summary>Show {{ suggested|length - 2 }} more</summary><ul class="ct-links ct-sugg">{% for s in suggested[2:] %}{{ sugg_row(s) }}{% endfor %}</ul></details>{% endif %}
+  {% endif %}
+
+  <details class="ct-graph">
+    <summary>Network</summary>
+  <div id="ct-ego" class="graph-ego-host">{{ ego_html|safe }}</div>
+  </details>
+  </div>
+
+  <div id="pop-link" popover class="ct-sheet ct-sheet-wide" role="dialog" aria-label="Add connection">
+    <form hx-post="/contacts/{{ c.id }}/links" hx-target="#connections" hx-swap="outerHTML">
+      <h3 class="ct-pop-h">Link to an existing contact</h3>
+      <div class="field"><span class="field-label">Other contact</span>{{ multiselect_field("Other contact", "other", link_options[1:], [], single=True) }}</div>
+      {{ select_field("Relationship", "kind", link_kinds, value="knows", id="lk-kind", required=True, error=errs.kind) }}
+      {{ textarea_field("Note", "note", "", rows=2, id="lk-note", attrs={"maxlength": 300}, error=errs.note) }}
+      <div class="ct-form-actions">{{ button("Add connection", "primary", type="submit") }}</div>
+    </form>
+    <form class="ct-newlink" hx-post="/contacts/{{ c.id }}/links/new" hx-target="#connections" hx-swap="outerHTML">
+      <h3 class="ct-pop-h">Or add someone new</h3>
+      {{ field("Name", "name", "", id="nl-name", required=True, attrs={"maxlength": 200, "autocomplete": "off"}, error=errs.name) }}
+      {{ field("Company", "company", "", id="nl-company", attrs={"maxlength": 200}, hint="Optional") }}
+      {{ select_field("Relationship", "kind", link_kinds, value="knows", id="nl-kind") }}
+      <div class="ct-form-actions">{{ button("Add and link", "secondary", type="submit") }}</div>
+    </form>
+  </div>
+</section>

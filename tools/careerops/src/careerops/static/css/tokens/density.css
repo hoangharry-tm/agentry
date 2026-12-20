@@ -1,0 +1,96 @@
+/* Career Ops density + viewport overrides: the ONLY place token values change by density or viewport.
+   Comfortable is the base (phone, tablet). Compact applies when html[data-density="compact"], and by default (no attribute)
+   at >= 1280px. html[data-density="comfortable"] always wins at any width. Phone keeps touch targets at 44px whatever the density.
+   Semantic space (comfortable / compact):
+     --gap-related  4 / 4    label-value, icon-text, chip-chip
+     --gap-item     8 / 8    list items, fields in a group, cards inside a board column
+     --gap-group    16 / 12  groups inside a section
+     --gap-section  32 / 24  sibling sections / cards in a column
+     --gap-page     24 / 20  page header to first section
+     --pad-control  12x8 / 10x6   buttons, inputs        --pad-cell  12x8 / 12x4   table cells
+     --pad-card     16 / 12  cards, lane panels          --pad-panel 16 / 16       drawer, popover, inspector */
+:root {
+  --row-h: 2.75rem;        /* table / list row min-height (44) */
+  --cell-sub-display: block;  /* .dt secondary line (location, job title): under the primary text when comfortable ... */
+  --cell-sub-gap: 0px;
+  --cell-wrap: normal;
+  --cell-main-max: 100%;
+  --cell-sub-max: 100%;
+  --ctrl-h: 2.5rem;        /* buttons, inputs, selects (40) */
+  --gap-related: var(--space-1);
+  --gap-item: var(--space-2);
+  --gap-group: var(--space-4);
+  --gap-section: var(--space-6);
+  --gap-page: var(--space-5);
+  --pad-control-x: var(--space-3);
+  --pad-control-y: var(--space-2);
+  --pad-cell-x: var(--space-3);
+  --pad-cell-y: var(--space-2);
+  --pad-card: var(--space-4);
+  --pad-panel: var(--space-4);
+  --pad-region: var(--space-2);
+  --gutter-page: var(--space-4);
+  --page-py: var(--space-4);
+
+}
+:root[data-density="compact"] {
+  --row-h: 2.25rem;        /* 36 */
+  --cell-sub-display: inline-block;  /* ... beside it when compact, so a row is ONE line and measures exactly --row-h */
+  --cell-sub-gap: var(--space-2);
+  --cell-wrap: nowrap;
+  --cell-main-max: 62%;
+  --cell-sub-max: 36%;
+  --ctrl-h: 2rem;          /* 32 */
+  --gap-group: var(--space-3);
+  --gap-section: var(--space-5);
+  --gap-page: 1.25rem;     /* 20 */
+  --pad-control-x: 10px;
+  --pad-control-y: 6px;
+  --pad-cell-y: var(--space-1);
+  --pad-card: var(--space-3);
+  --gutter-page: var(--space-5);
+  --page-py: var(--space-3);
+}
+@media (width >= 1280px) {
+  :root:not([data-density="comfortable"]) {
+    --row-h: 2.25rem;
+    --cell-sub-display: inline-block;
+    --cell-sub-gap: var(--space-2);
+    --cell-wrap: nowrap;
+    --cell-main-max: 62%;
+    --cell-sub-max: 36%;
+  --cell-wrap: nowrap;
+  --cell-main-max: 62%;
+  --cell-sub-max: 36%;
+    --ctrl-h: 2rem;
+    --gap-group: var(--space-3);
+    --gap-section: var(--space-5);
+    --gap-page: 1.25rem;
+    --pad-control-x: 10px;
+    --pad-control-y: 6px;
+    --pad-cell-y: var(--space-1);
+    --pad-card: var(--space-3);
+    --gutter-page: var(--space-5);
+    --page-py: var(--space-3);
+  }
+}
+:root { --ctrl-h-sm: calc(var(--ctrl-h) - var(--space-1)); }   /* .btn.sm, chips */
+
+/* Phone: touch targets stay 44px whatever density was picked; page title and hero step down one notch. */
+@media (width < 640px) {
+  :root, :root[data-density] {
+    --row-h: var(--touch-min);
+    --cell-sub-display: block;
+    --cell-sub-gap: 0px;
+    --cell-wrap: normal;
+    --cell-main-max: 100%;
+    --cell-sub-max: 100%;
+  --cell-wrap: normal;
+  --cell-main-max: 100%;
+  --cell-sub-max: 100%;
+    --ctrl-h: var(--touch-min);
+    --ctrl-h-sm: var(--touch-min);
+    --fs-h1: 1.5rem;       /* 24 */
+    --fs-hero: 2rem;       /* 32 */
+  }
+}

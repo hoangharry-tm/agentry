@@ -10,7 +10,7 @@ set -euo pipefail
 dry=0; [ "${1:-}" = "--dry-run" ] && dry=1
 PRUNE_DIRS=(/home/hermes/.hermes/hermes-agent /home/hermes/.hermes/installs /home/hermes/.hermes/cache
   /home/hermes/.hermes/tools /home/hermes/.hermes/sandboxes /home/hermes/.hermes/logs
-  /home/hermes/shared/app/recordings)
+  /home/hermes/shared/career/recordings)
 STAGE=$STATE/stage
 
 list=

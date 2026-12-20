@@ -1,0 +1,72 @@
+# Applied to EVERY profile before its own config.sets (key = value).
+timezone = America/Toronto
+stt.enabled = true
+stt.provider = local
+stt.local.model = small
+# Text-to-speech runs locally too (Piper, CPU, no key; nothing leaves the server), replacing the Edge TTS default
+# that sends text to Microsoft. Used for Discord voice-channel mock interviews (career-interview).
+tts.provider = piper
+tts.piper.voice = en_US-lessac-medium
+delegation.max_concurrent_children = 4
+terminal.docker_image = hermes-sandbox-company:latest
+terminal.docker_volumes = ["/home/hermes/shared:/home/hermes/shared"]
+# Start sandbox commands in the one host dir mounted at the same path. The default "." = gateway cwd
+# (/home/hermes/.hermes), which is not in the container: every first command failed `cd ... exit 126`.
+terminal.cwd = /home/hermes/shared
+gateway.media_delivery_allow_dirs = ["/home/hermes/shared"]
+delegation.reasoning_effort = low
+plugins.entries.flightlog.settings.break_silence = false
+plugins.entries.flightlog.settings.tripwire = false
+
+# Hermes no longer resets gateway sessions; the hermes-session-reset-policy plugin (plugins.txt) reads this block
+# from the profile that OWNS the channel, so it must be set for every profile (routed managers included).
+# A fresh session after 6 h idle keeps long Discord threads from re-sending 100k+ tokens of stale history.
+session_reset.mode = idle
+session_reset.idle_minutes = 360
+
+# Security baseline (re-asserted on every deploy; see CLAUDE.md "Security config")
+approvals.mode = manual
+approvals.timeout = 300
+approvals.cron_mode = deny
+approvals.single_query_mode = deny
+approvals.unattended_mode = deny
+approvals.approvers = []
+approvals.deny = ["sudo *", "su *", "*docker.sock*", "*DOCKER_HOST=*", "docker -H*", "*curl*|*sh*", "*wget*|*sh*", "git push --force*", "*/.hermes/.env*", "*/.ssh/*"]
+security.redact_secrets = true
+security.redact_phone_numbers = true
+telemetry.shared_metrics.enabled = false
+telemetry.shared_metrics.send = false
+terminal.backend = docker
+terminal.docker_forward_env = []
+unauthorized_dm_behavior = ignore
+
+# --- 2026-11-25 hardening ---
+# browser_exec runs model-written Python on the HOST as user hermes (outside the docker sandbox) and could read every
+# profile's .env/auth.json/vault. Off everywhere until the AppArmor confinement (server/apparmor/) lands; re-enable
+# per profile only with that in place. agent.disabled_toolsets is applied last, on every platform incl. cron/kanban.
+agent.disabled_toolsets = ["browser"]
+# Post-turn self-improvement fork (patches skills + memory). ON, but its edits are pulled into the repo as a PR for
+# the operator's review (scripts/sync-agent-learning.sh) and deploy.sh flags un-synced drift instead of wiping it.
+# OFF only for career-scout (profiles/career-scout/config.sets): it reads untrusted postings unattended.
+auxiliary.background_review.enabled = true
+
+# --- 2026-11-25 token cuts ---
+# Discord sessions ran ~115k tokens/call and compression (threshold 0.5 of a huge window) never fired. A no-LLM prune of
+# old/oversized tool results once re-sent history passes 48k tokens; and full compaction at 100k tokens. Use the absolute
+# threshold_tokens cap, not the ratio: the ratio is floored at 0.75 below 512K windows and autoraised to 85% on some codex
+# models (docs: developer-guide/context-compression-and-caching.md), so a low `threshold` silently does nothing.
+# Gotcha: do NOT set compression.checkpoint_required (no bundled provider supports it -> every compaction is blocked).
+compression.proactive_prune_tokens = 48000
+compression.threshold_tokens = 100000
+# Compression summaries need no deep thinking (docs: Auxiliary Models, reasoning_effort). Model/provider of the side tasks
+# (background_review, compression, title_generation, kanban_decomposer, triage_specifier) are owned by the quota governor.
+auxiliary.compression.reasoning_effort = low
+# "auto" = 1h cache tier for human-paced sessions (Discord), 5m for subagents/cron. Only affects Claude-style breakpoints.
+prompt_caching.cache_ttl = auto
+
+# --- 2026-11-25 kanban caps (docs: user-guide/features/kanban.md "Concurrency, scheduling, and child promotion config") ---
+# Two big research cards once ran in parallel and made ~306 model calls in 15 min, draining the 5 h Plus window.
+# max_in_progress = board-wide running cards; _per_profile = per assignee. There is NO config key for a default card
+# runtime: max runtime is per task only (`hermes kanban create --max-runtime 20m`), so that cap lives in OPERATING_RULES.md.
+kanban.max_in_progress = 2
+kanban.max_in_progress_per_profile = 1

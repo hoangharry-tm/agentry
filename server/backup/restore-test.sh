@@ -1,6 +1,6 @@
 #!/bin/bash
 # Monthly: restore the latest snapshot to a temp dir, PRAGMA integrity_check every restored db,
-# confirm app.db reads, post the result (ok or FAIL) to #system.
+# confirm career.db reads, post the result (ok or FAIL) to #system.
 set -uo pipefail
 # shellcheck source=common.sh
 . "$(dirname "$(readlink -f "$0")")/common.sh"
@@ -15,7 +15,7 @@ out=$(python3 - "$T$STATE/stage" <<'PY'
 import os, sqlite3, sys
 root = sys.argv[1]
 n = bad = 0
-app = False
+career = False
 for d, _, fs in os.walk(root):
     for f in fs:
         if not f.endswith((".db", ".sqlite", ".sqlite3")):
@@ -27,21 +27,21 @@ for d, _, fs in os.walk(root):
             r = c.execute("PRAGMA integrity_check").fetchall()
             if r != [("ok",)]:
                 raise RuntimeError(r[:3])
-            if f == "app.db":
+            if f == "career.db":
                 c.execute("select count(*) from sqlite_master").fetchone()
-                app = True
+                career = True
             c.close()
         except Exception as e:
             bad += 1
             print(f"BAD {p}: {e}", file=sys.stderr)
-print(f"{n} {bad} {int(app)}")
+print(f"{n} {bad} {int(career)}")
 PY
 ) || true
-read -r n bad app <<<"$out"
+read -r n bad career <<<"$out"
 [ -n "${n:-}" ] || fail "integrity script crashed"
 [ "$n" -gt 0 ] || fail "snapshot $snap contained no databases"
 [ "$bad" = 0 ] || fail "snapshot $snap: $bad of $n dbs failed integrity_check"
-[ "$app" = 1 ] || fail "snapshot $snap: app.db missing from restore"
+[ "$career" = 1 ] || fail "snapshot $snap: career.db missing from restore"
 write_status last_restore_test_ok=1 last_restore_test="$(date +%s)"
 log "restore test ok: snapshot $snap, $n dbs integrity ok"
-notify "[backup] monthly restore test OK: snapshot $snap restored, $n databases pass integrity_check, app.db readable."
+notify "[backup] monthly restore test OK: snapshot $snap restored, $n databases pass integrity_check, career.db readable."

@@ -1,0 +1,620 @@
+{#- Career Ops component macros. Import with:  {% from "_macros.html" import badge, stat, ... with context %}
+    Inventory, states, tokens and a11y notes: design/components.md. Styles: static/css/components.css.
+    Rule: no inline style=, no inline handlers. Data-driven sizes = SVG attributes (viz.py) or w-0..w-100 classes. -#}
+
+{# ============================== existing (kept, same signatures) ============================== #}
+
+{% macro live(topics, poll=none) -%}
+hx-get="{{ cur }}" hx-trigger="{% for t in topics %}sse:{{ t }} throttle:1s{% if not loop.last %}, {% endif %}{% endfor %}, co-refresh from:body{% if poll %}, every {{ poll }}{% endif %}" hx-ext="morph" hx-select="#live" hx-target="this" hx-swap="morph:outerHTML" hx-disinherit="hx-select hx-target hx-swap"
+{%- endmacro %}
+
+{% macro changed(c) -%}
+{% if c %}<span class="muted small" title="{{ c.at }}">last changed by <b>{{ c.actor }}</b> · {{ c.at|ago }}</span>{% endif %}
+{%- endmacro %}
+
+{% macro pager(f, base, total, pages) -%}
+{% if pages > 1 %}
+<nav class="pager" aria-label="Pages">
+  {% if f.page > 1 %}<a class="btn" href="{{ qurl(base, params, page=f.page-1) }}">← Prev</a>{% endif %}
+  <span class="muted">Page {{ f.page }} / {{ pages }} · {{ total }} total</span>
+  {% if f.page < pages %}<a class="btn" href="{{ qurl(base, params, page=f.page+1) }}">Next →</a>{% endif %}
+</nav>
+{% endif %}
+{%- endmacro %}
+
+{# ============================== icons ============================== #}
+
+{# icon(name, label=None): 24-grid stroke icon, currentColor. Decorative (aria-hidden) unless `label` is given. #}
+{% macro icon(name, label=None) -%}
+{%- set paths = {
+  "arrow-up-right": "M7 17 17 7M8 7h9v9",
+  "arrow-down-left": "M17 7 7 17M16 17H7V8",
+  "mail": "M3 6h18v12H3zM3 7l9 6 9-6",
+  "phone": "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z",
+  "message": "M4 5h16v11H9l-5 4z",
+  "calendar": "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
+  "note": "M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7",
+  "bolt": "M13 3 5 14h6l-1 7 8-11h-6z",
+  "bot": "M7 8h10v9H7zM12 4v4M9 12v1M15 12v1M5 12v3M19 12v3",
+  "check": "M5 12l5 5L20 7",
+  "x": "M6 6l12 12M18 6 6 18",
+  "alert": "M12 4l9 16H3zM12 10v4M12 17v.5",
+  "info": "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 11v5M12 8v.5",
+  "link": "M10 14a4 4 0 0 0 5.6 0l3-3a4 4 0 0 0-5.6-5.6l-1 1M14 10a4 4 0 0 0-5.6 0l-3 3a4 4 0 0 0 5.6 5.6l1-1",
+  "inbox": "M3 13l3-8h12l3 8v6H3zM3 13h5l1 3h6l1-3h5",
+  "chevron-right": "M9 6l6 6-6 6",
+  "arrow-up": "M12 19V5M6 11l6-6 6 6",
+  "arrow-down": "M12 5v14M6 13l6 6 6-6",
+  "clock": "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2"
+} -%}
+<svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false"{% if label %} role="img" aria-label="{{ label }}"{% else %} aria-hidden="true"{% endif %}><path d="{{ paths.get(name, paths['note']) }}"/></svg>
+{%- endmacro %}
+
+{# ============================== badges, tags, dots, keycaps, chips ============================== #}
+
+{# badge(value, kind="", loud=False): QUIET by default (no border, tinted text); loud=True is the filled exception (overdue, failed,
+   offer, hot; max one per row). Tone comes from viz.badge_tone(value) (life-1/2/3 neutral intensity vs signal
+   positive/negative/warning/info/agent, "muted", "none"). `kind` may force a tone: badge(x, "warning").
+   Old b-<value> class is kept for compatibility. Text is always the label: colour is never the only cue. #}
+{% macro badge(value, kind="", loud=False) -%}
+{%- set forced = kind if kind in ["positive","negative","warning","info","agent","life-1","life-2","life-3","muted"] else "" -%}
+<span class="badge b-{{ value|default('none', true) }} {{ '' if forced else kind }}{{ ' loud' if loud }}" data-tone="{{ forced or badge_tone(value) }}">{{ value|label }}</span>
+{%- endmacro %}
+
+{# segmented(items, label): view switch (NOT a primary button). items = [(label, href, on), ...]; current item gets
+   aria-current="page". Styled by .seg in components.css. #}
+{% macro segmented(items, label) -%}
+<nav class="seg" aria-label="{{ label }}">{% for text, href, on in items %}<a class="seg-item" href="{{ href }}"{% if on %} aria-current="page"{% endif %}>{{ text }}</a>{% endfor %}</nav>
+{%- endmacro %}
+
+{# tag(text, href=None): neutral user tag chip (contact tags, skills). #}
+{% macro tag(text, href=None) -%}
+{% if href %}<a class="tag" href="{{ href }}">{{ text }}</a>{% else %}<span class="tag">{{ text }}</span>{% endif %}
+{%- endmacro %}
+
+{# dot(tone, label=None): status dot. tone = positive|negative|warning|info|agent|neutral|live. With `label` the text
+   is visible beside it (dot is decorative); without, the dot is an img with an aria-label of the tone. #}
+{% macro dot(tone="neutral", label=None) -%}
+{% if label %}<span class="sdot-wrap"><i class="sdot" data-tone="{{ tone }}" aria-hidden="true"></i><span>{{ label }}</span></span>{% else %}<i class="sdot" data-tone="{{ tone }}" role="img" aria-label="{{ tone }}"></i>{% endif %}
+{%- endmacro %}
+
+{# kbd("g", "o"): keycaps, one <kbd> per argument. #}
+{% macro kbd() -%}
+{% for k in varargs %}<kbd class="kbd">{{ k }}</kbd>{% if not loop.last %} {% endif %}{% endfor %}
+{%- endmacro %}
+
+{# delta(d, good="up", period="vs last wk", show_period=True): comparison chip from an intel delta dict.
+   good = which direction is good ("up" | "down" | None for neutral). Glyph + signed number + semantic tone. #}
+{% macro delta(d, good="up", period="vs last wk", show_period=True) -%}
+{%- set v = delta_view(d, good=good, period=period) -%}
+<span class="delta" data-tone="{{ v.tone }}" data-dir="{{ v.direction }}">
+  {%- if v.empty %}<span class="delta-chip"><span class="delta-val">{{ v.text }}</span></span>
+  {%- else %}<span class="delta-chip"><span class="delta-glyph" aria-hidden="true">{{ v.glyph }}</span><span class="delta-val num" aria-hidden="true">{{ v.text }}</span><span class="sr-only">{{ v.aria }}</span></span>{% if show_period and period %}<span class="delta-period" aria-hidden="true">{{ period }}</span>{% endif %}{% endif -%}
+</span>
+{%- endmacro %}
+
+{# ============================== meters, funnel, sparkline ============================== #}
+
+{# meter(value, max=100, label="Fit score", show=True): replaces native <meter>. Fill width = nearest 5% (w-N class);
+   neutral ink, darker when >= 70. Number printed beside (tabular mono). #}
+{% macro meter(value, max=100, label="Fit score", show=True) -%}
+{% if value is none %}<span class="muted">—</span>{% else %}
+<span class="meter" data-tier="{{ fit_tier(value) if max == 100 else 'mid' }}"><span class="meter-track" role="meter" aria-label="{{ label }}" aria-valuemin="0" aria-valuemax="{{ max }}" aria-valuenow="{{ value }}"><span class="meter-fill {{ width_class(pct_of(value, max)) }}"></span></span>{% if show %}<span class="meter-num num">{{ value }}</span>{% endif %}</span>
+{% endif %}
+{%- endmacro %}
+
+{# fit(score): kept signature; now the meter component. #}
+{% macro fit(score) -%}{{ meter(score, 100, "Fit score") }}{%- endmacro %}
+
+{# spark(series, label, kind="line"|"bars", width=96, height=28, unit=""): server-side SVG (viz.sparkline). #}
+{% macro spark(series, label="", kind="line", width=96, height=28, unit="") -%}
+{{ sparkline(series, label, kind=kind, width=width, height=height, unit=unit) }}
+{%- endmacro %}
+
+{# bars(series, label): kept signature; now the shared sparkline (bars). #}
+{% macro bars(series, label) -%}
+{{ sparkline(series, label, kind="bars", width=96, height=36) }}
+{%- endmacro %}
+
+{# stat(label, value, period="", delta=None, series=None, ...): KPI tile.
+   delta = intel delta dict; good = direction that is good; series = 8-week list (oldest first); kind = line|bars.
+   value None renders an em dash (undefined rate) and `period` should say why. href makes the tile a link. #}
+{% macro stat(label, value, period="", delta=None, series=None, kind="line", good="up", unit="", href=None, size="", why=None, delta_period="vs last wk") -%}
+{%- set tag_name = "a" if href else "div" -%}
+<{{ tag_name }} class="stat {{ size }}"{% if href %} href="{{ href }}"{% endif %}{% if why %} title="{{ why }}"{% endif %}>
+  <span class="stat-label">{{ label }}</span>
+  <span class="stat-main">
+    <span class="stat-value tnum">{% if value is none %}—{% else %}{{ value }}{% endif %}{% if unit and value is not none %}<span class="stat-unit">{{ unit }}</span>{% endif %}</span>
+    {% if delta is not none %}{{ delta_chip(delta, good, delta_period) }}{% endif %}
+  </span>
+  <span class="stat-foot">
+    {% if period %}<span class="stat-period">{{ period }}</span>{% endif %}
+    {% if series %}<span class="stat-spark">{{ sparkline(series, label, kind=kind, unit=unit) }}</span>{% endif %}
+  </span>
+</{{ tag_name }}>
+{%- endmacro %}
+
+{# internal: delta without repeating the period text under compact tiles (period shown in chip). #}
+{% macro delta_chip(d, good, period) -%}{{ delta(d, good, period) }}{%- endmacro %}
+
+{# funnel(stages, bottleneck=None, href_base=None): horizontal funnel from intel.funnel()["stages"].
+   Bar = reached (relative to the first stage), right column = current count; between rows a conversion % chip;
+   the bottleneck edge is warning-toned. href_base e.g. "/jobs?view=table&status=" makes each stage a link. #}
+{% macro funnel(stages, bottleneck=None, href_base=None) -%}
+{%- set rows = funnel_rows(stages, bottleneck=bottleneck) -%}
+{% if not rows %}{{ empty("No pipeline yet", "Jobs appear here as the scout lane adds them.") }}{% else %}
+<ol class="fnl" aria-label="Pipeline funnel: jobs that reached each stage">
+{% for r in rows %}
+  {#- conversion is shown only on the weakest step (or one under 25%): a chip under every bar is noise -#}
+  {% if not r.first and r.conversion_pct is not none and (r.bottleneck or r.conversion_pct < 25) %}
+  <li class="fnl-conv" data-bottleneck="{{ 'true' if r.bottleneck else 'false' }}">
+    <span class="fnl-conv-in"><span class="fnl-chip num">{{ r.conversion_pct|round|int }}%</span>
+    <span class="fnl-conv-text">{% if r.bottleneck %}biggest drop{% else %}continue{% endif %}</span></span>
+  </li>
+  {% endif %}
+  <li class="fnl-row">
+    {% if href_base %}<a class="fnl-label" href="{{ href_base }}{{ r.stage }}">{{ r.stage|label }}</a>{% else %}<span class="fnl-label">{{ r.stage|label }}</span>{% endif %}
+    <span class="fnl-bar" role="img" aria-label="{{ r.reached }} reached {{ r.stage|label }}, {{ r.current }} there now"><span class="fnl-fill {{ r.width }}"></span></span>
+    <span class="fnl-count"><b class="num">{{ r.current }}</b><span class="fnl-reached num">/{{ r.reached }}</span></span>
+  </li>
+{% endfor %}
+</ol>
+{% endif %}
+{%- endmacro %}
+
+{# ============================== tables ============================== #}
+
+{# th(label, key=None, sort=None, dir="asc", base="", params=None, num=False): column header. With `key` it is a sort
+   link carrying aria-sort (ascending|descending|none); next direction mirrors the existing contacts/jobs logic. #}
+{% macro th(label, key=None, sort=None, dir="asc", base="", params=None, num=False) -%}
+{%- set active = (key is not none and sort == key) -%}
+{#- first click: text columns A-Z (asc); magnitude/recency columns (fit, updated, ...) high or recent first (desc); due dates soonest first (asc). Later clicks toggle. -#}
+{%- set first = 'desc' if key in ('fit', 'updated', 'created', 'last_touch') else 'asc' -%}
+<th scope="col" class="{{ 'num-r' if num }} {{ 'is-sorted' if active }}"{% if key %} aria-sort="{{ ('ascending' if dir == 'asc' else 'descending') if active else 'none' }}"{% endif %}>
+{%- if key %}<a class="th-sort" href="{{ qurl(base, params or {}, sort=key, dir=((('asc' if dir == 'desc' else 'desc') if active else first)), page=None) }}">{{ label }}<span class="th-arrow" aria-hidden="true">{% if active %}{{ '↑' if dir == 'asc' else '↓' }}{% endif %}</span></a>{% else %}{{ label }}{% endif -%}
+</th>
+{%- endmacro %}
+
+{# sort_ctl(cols, sort, dir, base, params): phone-only sort form for a stacked table (the <thead> is clipped there).
+   Works without JS (hidden submit); with htmx it re-sorts on change and pushes the URL. Carries every other current query
+   param as hidden inputs and drops page. #}
+{% macro sort_ctl(cols, sort, dir, base, params=None) -%}
+{%- set hid = {} -%}
+{%- for k, v in (params or {}).items() if k not in ("sort", "dir", "page") %}{% set _ = hid.update({k: v}) %}{% endfor -%}
+{% call filter_bar(base, "Sort", hidden=hid, cls="sort-ctl", keep_empty=True) %}
+  {{ filter_field("Sort by", "sort", value=sort, options=cols, any=None, humanize=False) }}
+  {{ filter_field("Order", "dir", value=dir, options=[("asc", "Ascending"), ("desc", "Descending")], any=None) }}
+{% endcall %}
+{%- endmacro %}
+
+{# date_cell(date, overdue=False): mono date; overdue gets ONE marker (the ◆ glyph from .over::before) plus sr-only text, as an unbreakable unit. #}
+{% macro date_cell(date, overdue=False) -%}
+{% if date %}<span class="num nowrap{{ ' over' if overdue }}">{{ date }}{% if overdue %}<span class="sr-only"> Overdue</span>{% endif %}</span>{% else %}<span class="muted">—</span>{% endif %}
+{%- endmacro %}
+
+{# table_empty(cols, title, hint=None, href=None, cta=None): single full-width row for an empty <tbody>. #}
+{% macro table_empty(cols, title, hint=None, href=None, cta=None) -%}
+<tr class="dt-empty"><td colspan="{{ cols }}">{{ empty(title, hint, href, cta) }}</td></tr>
+{%- endmacro %}
+
+{# Table anatomy (markup contract; see design/components.md):
+   <div class="dt-wrap"><table class="dt table-stack"><caption class="sr-only">…</caption>
+     <thead><tr>{{ th("Name","name",f.sort,f.dir,"/contacts",params) }}{{ th("Fit","fit",…, num=True) }}</tr></thead>
+     <tbody><tr data-row data-href="/contacts/1" tabindex="0" data-overdue>
+       <td class="cell-primary" data-label="Name">…</td><td class="num-r" data-label="Fit">…</td></tr></tbody></table></div>
+   td.cell-primary = first line on phone; data-label feeds the stacked layout; .num-r = right-aligned mono column. #}
+
+{# ============================== empty, skeleton, banners, toasts ============================== #}
+
+{# empty(title, hint=None, href=None, cta=None): one line + next step. #}
+{% macro empty(title, hint=None, href=None, cta=None) -%}
+<div class="empty"><p class="empty-title">{{ title }}</p>{% if hint %}<p class="empty-hint">{{ hint }}</p>{% endif %}{% if href and cta %}<a class="btn" href="{{ href }}">{{ cta }}</a>{% endif %}</div>
+{%- endmacro %}
+
+{# skeleton(rows=3, kind="rows"|"tiles"): loading placeholder for an htmx swap. Put it inside the swap target next to
+   `htmx-indicator` (shown while the request is in flight) or swap it in via hx-indicator. aria-hidden; the target gets aria-busy from htmx. #}
+{% macro skeleton(rows=3, kind="rows") -%}
+<div class="skeleton skel-{{ kind }} htmx-indicator" aria-hidden="true">{% for i in range(rows) %}<span class="skel-line"></span>{% endfor %}</div>
+{%- endmacro %}
+
+{# banner(tone, text, ...): inline notice. tone = info|warning|negative|positive. Errors use role=alert. #}
+{% macro banner(tone, text) -%}
+<div class="banner" data-tone="{{ tone }}" role="{{ 'alert' if tone == 'negative' else 'status' }}">{{ icon('alert' if tone in ['warning','negative'] else 'info') }}<span>{{ text }}{{ caller() if caller is defined else '' }}</span></div>
+{%- endmacro %}
+
+{# stale_banner(since, after=300): hidden until the snapshot timestamp `since` (ISO) is older than `after` seconds.
+   Server renders it visible when already stale; app.js re-checks every 15 s on the client. #}
+{% macro stale_banner(since, after=300) -%}
+{%- set age = seconds_since(since) -%}
+{%- set stale = age is not none and age > after -%}
+<div class="banner stale-banner" data-tone="warning" role="status" data-stale-since="{{ since }}" data-stale-after="{{ after }}"{% if not stale %} hidden{% endif %}>{{ icon('clock') }}<span>Snapshot is <b class="stale-age">{{ (age // 60) if age is not none else '?' }}m</b> old. Live updates may be paused.</span><a class="stale-reload" href="">Reload</a></div>
+{%- endmacro %}
+
+{# toast(text, kind="" | "agent" | "err"): static markup identical to what app.js builds (for review / server-rendered use). #}
+{% macro toast(text, kind="") -%}
+<div class="toast {{ kind }}" role="{{ 'alert' if kind == 'err' else 'status' }}">{{ icon('bot' if kind == 'agent' else 'alert' if kind == 'err' else 'info') }}<span class="toast-text">{{ text }}</span></div>
+{%- endmacro %}
+
+{# ============================== ranked lists, attention strip ============================== #}
+
+{# ranked(title, url, reason="", rank=None, score=None (ranking input only, not drawn), kind=None, tone=None, actor=None, at=None, cta=None, also=None):
+   Signals ("what changed") and Next best actions. Stretched link: the whole row is the title link; `cta` adds a real
+   button (raised above the stretch). #}
+{% macro ranked(title, url, reason="", rank=None, score=None, kind=None, tone=None, actor=None, at=None, cta=None, also=None, entity=None, cta_kind="secondary") -%}
+<li class="rk">
+  {% if rank is not none %}<span class="rk-rank num" aria-label="Rank {{ rank }}">{{ rank }}</span>{% endif %}
+  <div class="rk-body">
+    <p class="rk-title"><a class="rk-link" href="{{ url }}">{{ title }}</a>{% if kind %} {{ badge(kind, tone or "") }}{% endif %}</p>
+    {% if reason %}<p class="rk-reason">{{ reason }}</p>{% endif %}
+    <p class="rk-meta">
+      {% if entity %}<span class="rk-entity">{{ entity }}</span>{% endif %}
+      {% if actor %}<span class="rk-actor" title="{{ actor }}"><span class="rk-avatar" aria-hidden="true">{{ actor|initials }}</span>{{ actor }}</span>{% endif %}
+      {% if at %}<time class="rk-time" datetime="{{ at }}" title="{{ at }}">{{ at|ago }}</time>{% endif %}
+      {% if also %}<span class="rk-also">+{{ also|length }} related</span>{% endif %}
+    </p>
+  </div>
+  <div class="rk-side">
+    {% if cta %}<a class="btn {{ cta_kind }} rk-cta" href="{{ url }}">{{ cta }}</a>{% endif %}
+  </div>
+</li>
+{%- endmacro %}
+
+{# signal(s): one intel.signals() item. reason is the chip text; tone = urgency by score. #}
+{% macro signal(s) -%}
+{{ ranked(s.summary or s.entity.label, s.entity.url, reason="", score=s.score, kind=(s.reason|replace(' ', '_')), actor=s.actor, at=s.at, entity=(s.entity.label if s.summary and s.entity.label not in s.summary else None)) }}
+{%- endmacro %}
+
+{# action(a): one intel.next_best_actions() item (rank, title, reason, target, also). #}
+{% macro action(a) -%}
+{{ ranked(a.title, a.target.url, reason=a.reason, rank=a.rank, score=a.score, cta="Open", also=a.also, cta_kind=("primary" if a.rank == 1 else "secondary")) }}
+{%- endmacro %}
+
+{# attention(count, label, severity="warning", href=None): compact strip item for the top of Overview.
+   severity = critical|warning|info|ok. count 0 renders quiet. Put inside <ul class="att-strip" role="list">. #}
+{% macro attention(count, label, severity="warning", href=None) -%}
+<li class="att-item"><{{ 'a' if href else 'span' }} class="att" data-sev="{{ 'ok' if count == 0 else severity }}"{% if href %} href="{{ href }}"{% endif %}><span class="att-mark" aria-hidden="true"></span><b class="att-count num">{{ count }}</b><span class="att-label">{{ label }}</span><span class="sr-only">{{ 'none' if count == 0 else severity }}</span></{{ 'a' if href else 'span' }}></li>
+{%- endmacro %}
+
+{# ============================== timeline ============================== #}
+
+{# timeline(items, empty_title=...): items = [{at, kind: interaction|event|note, direction: in|out|None, channel,
+   title, body, actor, url}] newest first (any order is kept). Grouped by calendar day. #}
+{% macro timeline(items, empty_title="No history yet", empty_hint=None) -%}
+{%- set groups = group_days(items) -%}
+{% if not groups %}{{ empty(empty_title, empty_hint) }}{% else %}
+<div class="tl">
+{% for g in groups %}
+  <section class="tl-day">
+    <h3 class="tl-day-h">{% if g.iso %}<time datetime="{{ g.iso }}">{{ g.label }}</time>{% else %}{{ g.label }}{% endif %}</h3>
+    <ol class="tl-list">
+    {% for it in g.entries %}
+      {%- set ch = it.channel|default('', true) -%}
+      {%- set glyph = ('arrow-up-right' if it.direction == 'out' else 'arrow-down-left') if it.direction in ['in','out'] else ('bot' if it.kind == 'agent' else 'bolt' if it.kind == 'event' else 'note') -%}
+      <li class="tl-item" data-kind="{{ it.kind or 'event' }}" data-dir="{{ it.direction or '' }}">
+        <span class="tl-glyph">{{ icon(glyph) }}</span>
+        <div class="tl-body">
+          <p class="tl-title">{% if it.url %}<a href="{{ it.url }}">{{ it.title }}</a>{% else %}{{ it.title }}{% endif %}
+            {% if it.direction %}<span class="sr-only">{{ 'outbound' if it.direction == 'out' else 'inbound' }}</span>{% endif %}</p>
+          {% if it.body %}<p class="tl-text">{{ it.body }}</p>{% endif %}
+          <p class="tl-meta">
+            {% if ch %}<span class="tl-chan">{{ icon({'email':'mail','call':'phone','phone':'phone','meeting':'calendar','linkedin':'message','message':'message'}.get(ch, 'message')) }}{{ ch }}</span>{% endif %}
+            {% if it.actor %}<span class="tl-actor">{{ it.actor }}</span>{% endif %}
+            <time class="num" datetime="{{ it.at }}" title="{{ it.at }}">{{ it.at|clock or (it.at|ago) }}</time>
+          </p>
+        </div>
+      </li>
+    {% endfor %}
+    </ol>
+  </section>
+{% endfor %}
+</div>
+{% endif %}
+{%- endmacro %}
+
+{# ============================== drawer ============================== #}
+
+{# drawer(id, title, close_href, subtitle=None, mode="layer"|"panel"|"inline"): side-panel dialog. {% call drawer(...) %}body{% endcall %}
+   role=dialog + aria-modal + aria-labelledby; app.js moves focus in on load/swap, traps Tab, closes on Escape / scrim /
+   close link and returns focus to the opener. mode="panel" renders only the panel (use inside a fixed host such as
+   ops.html's #drawer); "layer" adds a fixed scrim host; "inline" is a static preview (gallery). #}
+{% macro drawer(id, title, close_href, subtitle=None, mode="layer") -%}
+{% if mode == "layer" %}<div class="drawer-layer" data-drawer-host><a class="drawer-scrim" href="{{ close_href }}" data-drawer-close tabindex="-1" aria-hidden="true"></a>{% endif %}
+<section class="drawer-panel {{ 'is-inline' if mode == 'inline' }}" id="{{ id }}" data-drawer role="dialog" aria-modal="true" aria-labelledby="{{ id }}-title"{% if subtitle %} aria-describedby="{{ id }}-sub"{% endif %} data-close-href="{{ close_href }}">
+  <header class="drawer-head">
+    <div class="drawer-heading">
+      <h2 class="drawer-title" id="{{ id }}-title" tabindex="-1">{{ title }}</h2>
+      {% if subtitle %}<p class="drawer-sub" id="{{ id }}-sub">{{ subtitle }}</p>{% endif %}
+    </div>
+    <a class="btn tertiary drawer-close" href="{{ close_href }}" data-drawer-close aria-label="Close panel">{{ icon('x') }}<span class="drawer-close-text">Close</span> {{ kbd('Esc') }}</a>
+  </header>
+  <div class="drawer-body">{{ caller() }}</div>
+</section>
+{% if mode == "layer" %}</div>{% endif %}
+{%- endmacro %}
+
+{# ============================== buttons and forms ============================== #}
+
+{# button(label, kind="secondary", type="button", href=None, attrs=None, busy="Working…", size="", disabled=False)
+   kind = primary (ONE per page: the main commit action; inverse-neutral fill) | secondary (default: 1px outline) | tertiary
+   (text only, no border/fill; a state layer on hover; `ghost` is a deprecated alias) | danger. size="sm" for dense toolbars.
+   During an htmx request the form (or button) gets .htmx-request: the label hides behind a spinner and requests.js sets
+   disabled + aria-busy and writes the `busy` text into the empty .btn-status (data-busy), so "Working…" is announced only
+   while busy and is never part of the idle accessible name. attrs = dict of extra attributes (hx-post…). #}
+{% macro button(label, kind="secondary", type="button", href=None, attrs=None, busy="Working…", size="", disabled=False) -%}
+{% if href %}<a class="btn {{ kind }}{{ ' ' ~ size if size }}" href="{{ href }}"{% if disabled %} aria-disabled="true"{% endif %}{{ (attrs or {})|xmlattr }}>{{ label }}</a>
+{%- else %}<button class="btn {{ kind }}{{ ' ' ~ size if size }}" type="{{ type }}"{% if disabled %} disabled{% endif %}{{ (attrs or {})|xmlattr }}><span class="btn-label">{{ label }}</span><span class="btn-busy" aria-hidden="true"></span><span class="sr-only btn-status" data-busy="{{ busy }}"></span></button>{% endif %}
+{%- endmacro %}
+
+{# _msg(fid, error, hint): shared hint / inline-error slot. The error is role=alert so an htmx re-render of the field
+   (hx-target="closest .field") is announced. #}
+{% macro _msg(fid, error, hint) -%}
+{% if error %}<p class="field-error" id="{{ fid }}-msg" role="alert">{{ icon('alert') }}<span>{{ error }}</span></p>{% elif hint %}<p class="field-hint" id="{{ fid }}-msg">{{ hint }}</p>{% endif %}
+{%- endmacro %}
+
+{# field(label, name, value="", type="text", hint=None, error=None, required=False, wide=False, attrs=None, id=None, chips=False)
+   label + input + hint + inline error. required adds a visible * (aria-hidden) plus required + aria-required. When `error` is
+   set the input gets aria-invalid and aria-describedby. type="date" with chips=True adds Today / +3d / +1w / Clear quick
+   buttons (needs static/js/features/date-chips.js initialised). #}
+{% macro field(label, name, value="", type="text", hint=None, error=None, required=False, wide=False, attrs=None, id=None, chips=False) -%}
+{%- set fid = id or ("f-" ~ name) -%}
+<div class="field{{ ' wide' if wide }}"{% if error %} data-invalid{% endif %}>
+  <label class="field-label" for="{{ fid }}">{{ label }}{% if required %}<span class="req" aria-hidden="true"> *</span>{% endif %}</label>
+  <input class="input" id="{{ fid }}" name="{{ name }}" type="{{ type }}" value="{{ value if value is not none else '' }}"{% if required %} required aria-required="true"{% endif %}{% if error %} aria-invalid="true"{% endif %}{% if error or hint %} aria-describedby="{{ fid }}-msg"{% endif %}{{ (attrs or {})|xmlattr }}>
+  {% if chips and type == "date" %}<div class="field-chips" role="group" aria-label="Quick dates for {{ label }}"><button class="btn tertiary sm" type="button" data-date-chip="0" data-date-target="{{ fid }}">Today</button><button class="btn tertiary sm" type="button" data-date-chip="3" data-date-target="{{ fid }}">+3d</button><button class="btn tertiary sm" type="button" data-date-chip="7" data-date-target="{{ fid }}">+1w</button><button class="btn tertiary sm" type="button" data-date-chip="clear" data-date-target="{{ fid }}">Clear</button></div>{% endif %}
+  {{ _msg(fid, error, hint) }}
+</div>
+{%- endmacro %}
+
+{# select_field(label, name, options, value=None, hint, error, wide, attrs, id, required=False): options = [(value, text)] or [value]. #}
+{% macro select_field(label, name, options, value=None, hint=None, error=None, wide=False, attrs=None, id=None, required=False) -%}
+{%- set fid = id or ("f-" ~ name) -%}
+<div class="field{{ ' wide' if wide }}"{% if error %} data-invalid{% endif %}>
+  <label class="field-label" for="{{ fid }}">{{ label }}{% if required %}<span class="req" aria-hidden="true"> *</span>{% endif %}</label>
+  <select class="input" id="{{ fid }}" name="{{ name }}"{% if required %} required aria-required="true"{% endif %}{% if error %} aria-invalid="true"{% endif %}{% if error or hint %} aria-describedby="{{ fid }}-msg"{% endif %}{{ (attrs or {})|xmlattr }}>
+    {% for o in options %}{% set ov = o[0] if o is not string else o %}{% set ot = o[1] if o is not string else (o|label) %}<option value="{{ ov }}"{% if ov == value %} selected{% endif %}>{{ ot }}</option>{% endfor %}
+  </select>
+  {{ _msg(fid, error, hint) }}
+</div>
+{%- endmacro %}
+
+{# textarea_field(label, name, value="", rows=4, hint, error, wide=True, attrs, id, required=False) #}
+{% macro textarea_field(label, name, value="", rows=4, hint=None, error=None, wide=True, attrs=None, id=None, required=False) -%}
+{%- set fid = id or ("f-" ~ name) -%}
+<div class="field{{ ' wide' if wide }}"{% if error %} data-invalid{% endif %}>
+  <label class="field-label" for="{{ fid }}">{{ label }}{% if required %}<span class="req" aria-hidden="true"> *</span>{% endif %}</label>
+  <textarea class="input" id="{{ fid }}" name="{{ name }}" rows="{{ rows }}"{% if required %} required aria-required="true"{% endif %}{% if error %} aria-invalid="true"{% endif %}{% if error or hint %} aria-describedby="{{ fid }}-msg"{% endif %}{{ (attrs or {})|xmlattr }}>{{ value if value is not none else '' }}</textarea>
+  {{ _msg(fid, error, hint) }}
+</div>
+{%- endmacro %}
+
+{# checkbox(label, name, checked=False, value="1", hint=None, attrs=None) #}
+{% macro checkbox(label, name, checked=False, value="1", hint=None, attrs=None) -%}
+<label class="check"><input type="checkbox" name="{{ name }}" value="{{ value }}"{% if checked %} checked{% endif %}{{ (attrs or {})|xmlattr }}><span class="check-box" aria-hidden="true">{{ icon('check') }}</span><span class="check-text">{{ label }}{% if hint %}<span class="field-hint">{{ hint }}</span>{% endif %}</span></label>
+{%- endmacro %}
+
+{# ---- filters ---- #}
+
+{# filter_bar(action, label, reset=None, hidden=None, target="#live", oob="#page-sub", cls="", keep_empty=False): {% call filter_bar(...) %}fields{% endcall %}
+   A GET form that applies as you change it: selects/checkbox/date on change, text/search/number 300 ms after typing
+   (htmx: hx-get the same URL, swap `target` out of the response, push the URL so views stay shareable; `oob` also refreshes
+   the page subtitle; a comma list refreshes several, e.g. "#page-sub,#view-bar"). The form applies on `co-apply`, which
+   features/filters.js dispatches for every control (change on selects / checkboxes / dates, debounced input on text / number) and
+   <co-multiselect> dispatches once when its panel closes; `submit` covers Enter and the no-JS Apply button. Without JS it is a normal GET form: a visually hidden Apply button submits (Enter works too).
+   hidden = {name: value} carried through (empty values dropped unless keep_empty). reset = href of the ghost Reset link. #}
+{% macro filter_bar(action, label, reset=None, hidden=None, target="#live", oob="#page-sub", cls="", keep_empty=False) -%}
+<form class="{{ ('filters ' ~ cls)|trim }}" method="get" action="{{ action }}" aria-label="{{ label }}" hx-get="{{ action }}" hx-target="{{ target }}" hx-select="{{ target }}" hx-select-oob="{{ oob }}" hx-swap="morph:outerHTML" hx-push-url="true" hx-sync="this:replace" hx-trigger="submit, co-apply">
+  {%- for k, v in (hidden or {}).items() if keep_empty or v not in (none, "") %}{% for x in (v if v is not string and v is iterable else [v]) %}<input type="hidden" name="{{ k }}" value="{{ x }}">{% endfor %}{% endfor %}
+  {{ caller() }}
+  <button class="btn filter-submit" type="submit">Apply</button>
+  {%- if reset %}<a class="btn tertiary" href="{{ reset }}">Reset</a>{% endif %}
+</form>
+{%- endmacro %}
+
+{# filter_field(label, name, value="", type="text", options=None, any="Any", bare=False, grow=False, placeholder=None, attrs=None,
+   humanize=True, id=None, checked=False, wide=False): compact filter control with a REAL <label>.
+   - options given -> <select>; `any` is the empty "no filter" option (any=None omits it). options items: "str" (label-filtered
+     unless humanize=False), (value, text), or an object with .id/.name (companies).
+   - type="checkbox" -> boxed checkbox (`checked`).  - otherwise an <input type=...> (text, search, number, date).
+   - bare=True: label is screen-reader only (search boxes; the placeholder is a hint, never the label). grow=True fills the row. #}
+{% macro filter_field(label, name, value="", type="text", options=None, any="Any", bare=False, grow=False, placeholder=None, attrs=None, humanize=True, id=None, checked=False, wide=False) -%}
+{%- set fid = id or ("ff-" ~ name) -%}
+<div class="field field--inline{{ ' field--bare' if bare }}{{ ' field--grow' if grow }}{{ ' field--wide' if wide }}{{ ' field--check' if type == 'checkbox' }}">
+{%- if type == "checkbox" %}
+  {{ checkbox(label, name, checked=checked, attrs=attrs) }}
+{%- else %}
+  <label class="field-label" for="{{ fid }}">{{ label }}</label>
+  {%- if options is not none %}
+  <select id="{{ fid }}" name="{{ name }}"{{ (attrs or {})|xmlattr }}>
+    {%- if any is not none %}<option value="">{{ any }}</option>{% endif %}
+    {%- for o in options %}
+    {%- if o is string %}{% set ov = o %}{% set ot = (o|label) if humanize else o %}
+    {%- elif o.id is defined and o.name is defined %}{% set ov = o.id %}{% set ot = o.name %}
+    {%- else %}{% set ov = o[0] %}{% set ot = o[1] %}{% endif %}
+    <option value="{{ ov }}"{% if value is not none and value != "" and ov|string == value|string %} selected{% endif %}>{{ ot }}</option>
+    {%- endfor %}
+  </select>
+  {%- else %}
+  <input class="input" id="{{ fid }}" name="{{ name }}" type="{{ type }}" value="{{ value if value is not none else '' }}"{% if placeholder %} placeholder="{{ placeholder }}"{% endif %}{{ (attrs or {})|xmlattr }}>
+  {%- endif %}
+{%- endif %}
+</div>
+{%- endmacro %}
+
+
+{# ================================================================================================================
+   FILTER ENGINE + BULK (wave 8, owner W2). Engine: filters.py. Behaviour: elements/co-multiselect.js, features/{filters,bulk}.js.
+   Styles: static/css/filters.css. Jinja globals (registered by routes/views.py `register_globals`): norm_options, op_choices(field),
+   saved_views(page), bulk_actions(page).
+   Page recipe (see jobs.html):
+     {% call filter_bar("/jobs", "Filter jobs", oob="#page-sub,#view-bar", hidden=...) %}
+       {{ filter_field("Search", "q", state.q, type="search", bare=True, grow=True, attrs={"data-filter-q": ""}) }}
+       {{ cond_field(spec.get("status"), state, counts) }} ...
+     {% endcall %}
+     {{ view_bar(page, base, state, chips, params, query, saved, add_fields) }}      {# saved views + chips + Save view #}
+   ================================================================================================================ #}
+
+{# op_select(name, ops, value=None, default=None, label="Operator"): <select> of operators. ops = [(op, text), ...] (filters.op_choices(field)).
+   `default` (the field's first operator) lets filters.js drop the param from the URL when it is the default. #}
+{% macro op_select(name, ops, value=None, default=None, label="Operator") -%}
+<select class="op-select" name="{{ name }}" aria-label="{{ label }}" data-default="{{ default or ops[0][0] }}">
+  {%- for o, text in ops %}<option value="{{ o }}"{% if o == (value or default or ops[0][0]) %} selected{% endif %}>{{ text }}</option>{% endfor -%}
+</select>
+{%- endmacro %}
+
+{# multiselect_field(label, name, options, values, op=None, ops=None, counts=None, search=True, single=False):
+   a popover of real checkboxes (radios when single) named `name`, so it submits and works without JS. <co-multiselect> adds: stays open
+   while picking, type-to-filter, arrows / Space / Enter / Esc, live summary, and fires `co-apply` on close so the filter form applies ONCE.
+   options: strings | (value, label) | {id, name}.  values: the selected values.  op/ops: operator select inside the panel (name `<name>.op`).
+   counts: {value: n} shown on the right (refreshed on every filter change from #view-bar data-counts). single=True: a searchable
+   single picker (one value submitted; picking closes the panel). #}
+{% macro multiselect_field(label, name, options, values=None, op=None, ops=None, counts=None, search=True, single=False) -%}
+{%- set pid = "ms-" ~ (name|replace(".", "-")) -%}
+{%- set opts = norm_options(options) -%}
+{%- set vals = (values or [])|map("string")|list -%}
+{%- set known = opts|map("first")|list -%}
+{%- set extra = vals|reject("in", known)|list -%}
+{%- set picked = [] -%}
+{%- for v, text in opts if v in vals %}{% set _ = picked.append(text) %}{% endfor -%}
+{%- for v in extra %}{% set _ = picked.append(v) %}{% endfor -%}
+{%- set cur_op = op or (ops[0][0] if ops else "any") -%}
+{%- set prefix = "not " if cur_op == "none" else "" -%}
+<div class="ms-field" data-field="{{ name }}"{% if picked or cur_op in ("empty", "not_empty") %} data-set{% endif %}>
+  <co-multiselect{{ " single" if single }}>
+    <button type="button" class="ms-trigger" popovertarget="{{ pid }}" aria-haspopup="true" aria-controls="{{ pid }}">
+      <span class="field-label">{{ label }}</span>
+      <span class="ms-value">{% if cur_op == "empty" %}empty{% elif cur_op == "not_empty" %}any value{% elif not picked %}Any{% elif picked|length > 2 %}{{ prefix }}{{ picked|length }} selected{% else %}{{ prefix }}{{ picked|join(", ") }}{% endif %}</span>
+    </button>
+    <div id="{{ pid }}" class="pop ms-panel" popover role="group" aria-label="{{ label }}">
+      {%- if ops or search %}
+      <div class="ms-head">
+        {%- if ops %}{{ op_select(name ~ ".op", ops, cur_op, label=label ~ " operator") }}{% endif %}
+        {%- if search %}<input class="ms-search" type="search" placeholder="Filter {{ label|lower }}…" aria-label="Filter {{ label|lower }} options" autocomplete="off" spellcheck="false">{% endif %}
+      </div>
+      {%- endif %}
+      <ul class="ms-list" role="list">
+        {%- for v, text in opts %}
+        <li><label class="ms-opt"><input type="{{ 'radio' if single else 'checkbox' }}" name="{{ name }}" value="{{ v }}"{% if v in vals %} checked{% endif %}><span class="ms-opt-label">{{ text }}</span>{% if counts is not none %}<span class="ms-n num{{ ' is-zero' if not counts.get(v) }}" data-ms-n="{{ v }}">{{ counts.get(v, 0) }}</span>{% endif %}</label></li>
+        {%- endfor %}
+        {%- for v in extra %}
+        <li><label class="ms-opt"><input type="{{ 'radio' if single else 'checkbox' }}" name="{{ name }}" value="{{ v }}" checked><span class="ms-opt-label">{{ v }}</span></label></li>
+        {%- endfor %}
+      </ul>
+      <p class="ms-none" hidden>No matches</p>
+      <div class="ms-foot"><button type="button" class="btn tertiary sm" data-ms-clear>Clear</button><button type="button" class="btn sm" data-ms-done>Done</button></div>
+    </div>
+  </co-multiselect>
+</div>
+{%- endmacro %}
+
+{# cond_field(f, state, counts=None, search=True): the right control for a filters.Field: multiselect (enum / tags / relation of enum),
+   operator + text, operator + number(s), operator + date(s), or a checkbox (bool). counts = {field_key: {value: n}} from filters.facets. #}
+{% macro cond_field(f, state, counts=None, search=True) -%}
+{%- set c = state.cond(f.key) -%}
+{%- set k = f.vkind -%}
+{%- set op = c.op if c else f.dflt -%}
+{%- if k in ("enum", "tags") -%}
+  {%- set fc = (counts or {}).get(f.key) -%}
+  {{ multiselect_field(f.label, f.key, f.options or ((fc or {}).keys()|sort|list), (c.values if c else []), op=op, ops=op_choices(f), counts=fc, search=search) }}
+{%- elif k == "bool" -%}
+<div class="field field--inline field--check" data-field="{{ f.key }}">{{ checkbox(f.label, f.key, checked=(c is not none and c.values and c.values[0] == "1")) }}</div>
+{%- else -%}
+<div class="field field--inline cond cond--{{ k }}" data-field="{{ f.key }}" data-op="{{ op }}">
+  <label class="field-label" for="cf-{{ f.key }}">{{ f.label }}</label>
+  {{ op_select(f.key ~ ".op", op_choices(f), op, label=f.label ~ " operator") }}
+  {%- if k == "text" %}
+  <input class="input cond-val" id="cf-{{ f.key }}" name="{{ f.key }}" type="text" value="{{ c.values[0] if c and c.values else '' }}" placeholder="text or wildcard *" maxlength="200" autocomplete="off">
+  {%- elif k == "number" %}
+  <input class="input cond-val" id="cf-{{ f.key }}" name="{{ f.key }}" type="number" inputmode="numeric" value="{{ c.values[0] if c and c.values else '' }}" placeholder="0">
+  <input class="input cond-to" name="{{ f.key }}.to" type="number" inputmode="numeric" value="{{ c.values[1] if c and c.values|length > 1 else '' }}" placeholder="to" aria-label="{{ f.label }} to">
+  {%- else %}
+  <input class="input cond-val" id="cf-{{ f.key }}" name="{{ f.key }}" type="{{ 'number' if op in ('last', 'next') else 'date' }}" value="{{ c.values[0] if c and c.values else '' }}"{% if op in ('last', 'next') %} min="1" max="3650" placeholder="days"{% endif %}>
+  <input class="input cond-to" name="{{ f.key }}.to" type="date" value="{{ c.values[1] if c and c.values|length > 1 else '' }}" aria-label="{{ f.label }} to">
+  {%- endif %}
+</div>
+{%- endif -%}
+{%- endmacro %}
+
+{# filter_chips(chips, add_fields=None): one removable chip per active condition + a "+ Filter" menu. chips = filters.chips(...);
+   add_fields = [(key, label), ...] (focuses that field's control in the filter bar). The × is a link (works without JS); filters.js clears
+   the matching control and re-submits the form so URL, controls and chips stay one pipeline. #}
+{% macro filter_chips(chips, add_fields=None) -%}
+<div class="chips" role="group" aria-label="Active filters">
+  <ul class="chip-list" role="list">
+    {%- for c in chips %}
+    <li class="chip{{ ' is-inline' if c.inline }}" data-chip="{{ c.key }}"{% if c.title %} title="{{ c.title }}"{% endif %}><span class="chip-k">{{ c.label }}</span> <span class="chip-op">{{ c.op_label }}</span>{% if c.values_label %} <b class="chip-v">{{ c.values_label }}</b>{% endif %}<a class="chip-x" href="{{ c.remove_href }}" data-chip-remove="{{ c.key }}" data-chip-src="{{ c.src or '' }}"{% if c.words %} data-chip-words='{{ c.words|tojson }}'{% endif %} aria-label="Remove filter: {{ c.label }} {{ c.op_label }} {{ c.values_label }}">{{ icon("x") }}</a></li>
+    {%- endfor %}
+  </ul>
+  {%- if add_fields %}
+  <button type="button" class="btn tertiary sm chip-add" popovertarget="add-filter-pop" aria-haspopup="true">+ Filter</button>
+  <div id="add-filter-pop" class="pop add-filter" popover aria-label="Add filter">
+    <ul role="list">{% for key, label in add_fields %}<li><button type="button" class="add-filter-item" data-add-filter="{{ key }}">{{ label }}</button></li>{% endfor %}</ul>
+  </div>
+  {%- endif %}
+</div>
+{%- endmacro %}
+
+{# view_bar(page, base, state, chips, params, query, saved, add_fields=None, flash=None):
+   #view-bar = saved views row + chips row + Save / Delete view. filter_bar refreshes it out-of-band on every change (oob="#page-sub,#view-bar"),
+   and /views responses re-render it. `query` = filters.canonical_query(state, spec, params); `saved` = routes.views.view_items(...).
+   data-counts carries the facet counts that filters.js writes into the multiselect options. #}
+{% macro view_bar(page, base, state, chips, params, query, saved, add_fields=None, flash=None, counts=None) -%}
+{%- set cur = saved|selectattr("active")|first -%}
+{%- set items = [("All", base, not state.active and not cur)] -%}
+{%- set pairs = [] -%}
+{%- for v in saved %}{% set _ = items.append((v.name, v.href, v.active)) %}{% set _ = pairs.append([v.name, v.href]) %}{% endfor -%}
+<div id="view-bar" class="view-bar" data-page="{{ page }}"{% if counts %} data-counts='{{ counts|tojson }}'{% endif %}{% if saved %} data-saved-views='{{ pairs|tojson }}'{% endif %}>
+  {%- if saved %}
+  <div class="scroll-x views">{{ segmented(items, "Saved views") }}</div>
+  {%- endif %}
+  <div class="view-row">
+    {{ filter_chips(chips, add_fields) }}
+    {%- if cur %}
+    <form class="view-act" hx-post="/views/{{ cur.id }}/delete" hx-target="#view-bar" hx-swap="outerHTML" hx-sync="this:drop">
+      <input type="hidden" name="query" value="{{ query }}">{{ button("Delete view", "tertiary", type="submit", size="sm") }}
+    </form>
+    {%- elif state.active %}
+    <button type="button" class="btn tertiary sm" popovertarget="save-view-pop" aria-haspopup="dialog">Save view</button>
+    <div id="save-view-pop" class="pop save-view" popover aria-label="Save view">
+      <form hx-post="/views" hx-target="#view-bar" hx-swap="outerHTML" hx-sync="this:drop">
+        <input type="hidden" name="page" value="{{ page }}"><input type="hidden" name="query" value="{{ query }}">
+        {{ field("View name", "name", "", required=True, attrs={"maxlength": 40, "autocomplete": "off"}, id="save-view-name") }}
+        <div class="form-actions">{{ button("Save view", "primary", type="submit", size="sm") }}</div>
+      </form>
+    </div>
+    {%- endif %}
+  </div>
+  {%- if flash %}<div class="flashbox"><div class="flash {{ 'ok' if flash.ok else 'err' }}" role="{{ 'status' if flash.ok else 'alert' }}">{{ icon('check' if flash.ok else 'alert') }}<span>{{ flash.message }}</span></div></div>{% endif %}
+</div>
+{%- endmacro %}
+
+{# ---- bulk ----
+   bulk_check(id=None): id given -> the row's <td> with its checkbox; id omitted -> the header <th> with "select this page".
+   bulk_bar(page, actions, total=0, query="", noun="rows"): the sticky bottom bar (hidden until something is selected). `actions` =
+   bulk_actions(page) (registered in routes/bulk.py), `total` = rows matching the current filter (for "select all N matching"), `query` =
+   canonical filter query. Put it INSIDE #live after the table. Rows need data-row (j/k, x, Space, Shift-click are wired by bulk.js). #}
+{% macro bulk_check(id=None, label="Select row") -%}
+{%- if id is none %}<th scope="col" class="bulk-col"><input type="checkbox" class="bulk-check" data-bulk-all aria-label="Select all rows on this page"></th>
+{%- else %}<td class="bulk-col"><input type="checkbox" class="bulk-check" value="{{ id }}" data-bulk-check aria-label="{{ label }}"></td>{% endif -%}
+{%- endmacro %}
+
+{% macro bulk_bar(page, actions, total=0, query="", noun="rows") -%}
+<form class="bulk-bar" data-bulk-bar data-page="{{ page }}" data-total="{{ total }}" data-noun="{{ noun }}" method="post" action="/bulk/{{ page }}" hx-post="/bulk/{{ page }}" hx-swap="none" hx-sync="this:drop" aria-label="Bulk actions" hidden>
+  <input type="hidden" name="query" value="{{ query }}"><input type="hidden" name="all_matching" value=""><input type="hidden" name="expect" value="{{ total }}">
+  <span class="bulk-count" role="status"><b class="num" data-bulk-n>0</b> selected</span>
+  <button type="button" class="btn tertiary sm" data-bulk-all-matching hidden>Select all {{ total }} matching</button>
+  <select class="op-select bulk-action" name="action" aria-label="Bulk action" data-bulk-action>
+    <option value="">Choose action…</option>
+    {%- for a in actions %}<option value="{{ a.key }}">{{ a.label }}</option>{% endfor %}
+  </select>
+  {%- for a in actions %}
+  <span class="bulk-val" data-bulk-for="{{ a.key }}" hidden>
+    {%- if a.kind == "enum" %}<select name="value" aria-label="{{ a.label }}" disabled>{% for v, text in a.options %}<option value="{{ v }}">{{ text }}</option>{% endfor %}</select>
+    {%- elif a.kind == "date" %}<input type="date" name="value" aria-label="{{ a.label }}" disabled>{% if a.nullable %}<span class="hint">empty clears</span>{% endif %}
+    {%- elif a.kind == "number" %}<input type="number" name="value" min="0" max="{{ a.maxv }}" inputmode="numeric" aria-label="{{ a.label }}" disabled>{% if a.nullable %}<span class="hint">empty = default</span>{% endif %}
+    {%- else %}<input type="text" name="value" placeholder="tag, another tag" maxlength="300" autocomplete="off" aria-label="{{ a.label }}" disabled>{% endif %}
+  </span>
+  {%- endfor %}
+  <button class="btn primary sm" type="submit" data-bulk-apply disabled><span class="btn-label">Apply</span><span class="btn-busy" aria-hidden="true"></span><span class="sr-only btn-status" data-busy="Working…"></span></button>
+  <button type="button" class="btn tertiary sm" data-bulk-clear>Clear</button>
+</form>
+{%- endmacro %}

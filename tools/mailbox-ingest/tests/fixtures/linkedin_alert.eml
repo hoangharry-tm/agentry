@@ -1,0 +1,12 @@
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@linkedin.com header.s=s1;
+       spf=pass smtp.mailfrom=linkedin.com
+From: LinkedIn Job Alerts <jobalerts-noreply@linkedin.com>
+To: jobmail@example.com
+Subject: 3 new jobs for software intern
+Date: Wed, 25 Nov 2026 01:36:33 +0000
+Message-ID: <linkedin_alert@test>
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<html><body><p>Your job alert for Software Intern in Canada</p><table><tr><td><a href="https://www.linkedin.com/comm/jobs/view/3900000001/?trackingId=abc&refId=x&midToken=y">Software Engineer Intern (Summer 2027)</a></td></tr><tr><td>Acme Robotics · Waterloo, ON</td></tr><tr><td><a href="https://www.linkedin.com/comm/jobs/view/3900000001/?trk=x">View job</a></td></tr></table><table><tr><td><a href="https://www.linkedin.com/comm/jobs/view/3900000002/?trackingId=abc&refId=x&midToken=y">Machine Learning Co-op</a></td></tr><tr><td>Northwind AI · Vancouver, British Columbia, Canada</td></tr><tr><td><a href="https://www.linkedin.com/comm/jobs/view/3900000002/?trk=x">View job</a></td></tr></table><table><tr><td><a href="https://www.linkedin.com/comm/jobs/view/3900000003/?trackingId=abc&refId=x&midToken=y">Software Engineer Intern</a></td></tr><tr><td>Contoso Inc · Seattle, WA</td></tr><tr><td><a href="https://www.linkedin.com/comm/jobs/view/3900000003/?trk=x">View job</a></td></tr></table><table><tr><td><a href="https://www.linkedin.com/comm/jobs/view/3900000004/?trackingId=abc&refId=x&midToken=y">Senior Software Engineer</a></td></tr><tr><td>Fabrikam · Toronto, ON</td></tr><tr><td><a href="https://www.linkedin.com/comm/jobs/view/3900000004/?trk=x">View job</a></td></tr></table><p><a href="https://www.linkedin.com/comm/jobs/search?origin=JOB_ALERT_EMAIL">See all jobs</a></p></body></html>

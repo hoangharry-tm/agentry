@@ -93,8 +93,8 @@ def test_kanban_healthy(tmp_path):
 
 def test_kanban_stuck_warn_and_crit(tmp_path):
     db = str(tmp_path / "k.db")
-    mk_kanban(db, [("run", "Scan", "team-scout", "running", NOW - 9999, NOW - 100 * 60),
-                   ("blk", "Wait", "team-apps", "blocked", NOW - 20 * 86400, NOW - 20 * 86400)],
+    mk_kanban(db, [("run", "Scan", "career-scout", "running", NOW - 9999, NOW - 100 * 60),
+                   ("blk", "Wait", "career-apps", "blocked", NOW - 20 * 86400, NOW - 20 * 86400)],
               events=[("blk", "blocked", NOW - 4 * 86400)])  # blocked 4 days: warn, though created 20d ago
     s = h.check_kanban(db, NOW, TH)
     assert s["status"] == "warn" and len(s["stuck"]) == 2
@@ -241,7 +241,7 @@ def test_edge_vanished_signal_dropped():
 def run_cli(tmp_path, *extra):
     home = tmp_path / "home"
     shared = tmp_path / "shared"
-    (shared / "app" / "outbox" / "hq-system").mkdir(parents=True, exist_ok=True)
+    (shared / "career" / "outbox" / "hq-system").mkdir(parents=True, exist_ok=True)
     wjson(str(home / "company/state/quota-governor.json"), {"level": 0, "last_run": NOW - 60})
     wjson(str(tmp_path / "docker.json"), {"containers": [], "image_id": "sha256:x"})
     mk = str(tmp_path / "k.db")

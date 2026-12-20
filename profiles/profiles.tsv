@@ -1,0 +1,8 @@
+# name	description (used by Kanban routing; tab-separated)
+default	Hermes HQ chief of staff (L0): triages the operator's requests across teams, cross-team rollups, system health alerts.
+career-exec	Career team executive (L1): plans and delegates internship-search work to career managers, daily brief, weekly retro, approvals queue.
+career-apps	Application package specialist (L2): master resume, tailored resume/cover letter/short answers per job, ATS checks.
+career-portfolio	Portfolio advisor (L2): project strategy from big-tech engineering blogs and JDs, GitHub profile/repos, LinkedIn content drafts.
+career-scout	Job scout (L2): finds internships into jobs.db, fit scoring, hands approved jobs to career-apps (the operator submits applications himself).
+career-network	Networking specialist (L2): contacts CRM, daily outreach plan, email drafts, call pitch/scripts, call recording transcription and coaching.
+career-interview	Interview coach (L2): OA/LeetCode plan, behavioral STAR prep, mock interviews, company interview prep packets.

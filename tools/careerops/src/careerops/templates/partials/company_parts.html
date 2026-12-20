@@ -1,0 +1,31 @@
+{#- Company page building blocks (wave 8, W4). Styles: static/css/company.css (.co-*). Import: {% from "partials/company_parts.html" import ... with context %} -#}
+{% from "_macros.html" import badge with context %}
+
+{# tstatus(s): target status badge. Neutral intensities only (never a signal hue): the word carries the meaning. #}
+{% macro tstatus(s) -%}
+{%- set tone = {"researching": "life-1", "targeting": "life-2", "applying": "life-3", "interviewing": "life-3", "paused": "muted", "not_a_fit": "muted"} -%}
+{% if s %}{{ badge(s, tone.get(s, "muted")) }}{% else %}<span class="co-untriaged">Untriaged</span>{% endif %}
+{%- endmacro %}
+
+{# pri(p): "P1 High" -- text first; weight (not hue) separates the levels. #}
+{% macro pri(p, long=False) -%}
+{% if p %}<span class="co-pri" data-p="{{ p }}" title="Priority {{ p }} ({{ priority_name[p]|lower }})">P{{ p }}{% if long %} <span class="co-pri-n">{{ priority_name[p] }}</span>{% endif %}</span>{% else %}<span class="muted">—</span>{% endif %}
+{%- endmacro %}
+
+{# coverage(hot, warm, cold): pips (hot solid, warm half-tone, cold hollow; max 8) + the counts as text. #}
+{% macro coverage(hot, warm, cold) -%}
+{%- set n = hot + warm + cold -%}
+<span class="co-cov" role="group" aria-label="{{ n }} contact{{ '' if n == 1 else 's' }}: {{ hot }} hot, {{ warm }} warm, {{ cold }} cold">
+  {%- if n %}<span class="co-pips" aria-hidden="true">
+    {%- set shown = [] -%}
+    {%- for w, k in (("hot", hot), ("warm", warm), ("cold", cold)) %}{% for _ in range(k) if shown|length < 8 %}{% set _x = shown.append(w) %}<i class="co-pip" data-w="{{ w }}"></i>{% endfor %}{% endfor -%}
+  </span>
+  <span class="co-cov-t">{% if hot %}<b class="num">{{ hot }}</b> hot{% endif %}{% if hot and (warm or cold) %} · {% endif %}{% if warm %}<b class="num">{{ warm }}</b> warm{% endif %}{% if warm and cold %} · {% endif %}{% if cold %}<b class="num">{{ cold }}</b> cold{% endif %}</span>
+  {%- else %}<span class="muted">No contacts</span>{% endif %}
+</span>
+{%- endmacro %}
+
+{# warm_path(p): best warm path of a list row ({type, name, via, score}) or an honest "none". #}
+{% macro warm_path(p) -%}
+{% if p %}<span class="co-path" title="{{ 'Direct' if p.type == 'direct' else 'Two-hop' }} path, score {{ p.score }}"><a class="truncate" href="/contacts/{{ p.via_id or p.target_id }}">{% if p.via %}{{ p.via }}<span class="co-arrow" aria-hidden="true"> → </span><span class="sr-only"> introduces </span>{{ p.name }}{% else %}{{ p.name }}{% endif %}</a>{% if p.type != 'direct' %}<span class="co-path-k" title="Score {{ p.score }}">2-hop</span>{% endif %}</span>{% else %}<span class="muted">No warm path</span>{% endif %}
+{%- endmacro %}

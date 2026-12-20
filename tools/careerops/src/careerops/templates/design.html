@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, button, segmented, delta, date_cell, icon with context %}
+{% block title %}Design tokens{% endblock %}
+{% block page_scripts %}<link rel="stylesheet" href="{{ asset('css/design.css') }}">{% endblock %}
+{% macro cell(name, val, cls, text="") %}<div class="ds-cell"><div class="ds-sw {{ cls }}">{{ text }}</div><span class="ds-name">{{ name }}</span><span class="ds-val">{{ val }}</span></div>{% endmacro %}
+{% block main %}
+<header class="page-head">
+  <div class="page-title"><h1>Design tokens</h1><p class="page-sub">Dev only (CAREEROPS_DEV=1). Names and values are read from static/css/tokens/*.css; paint comes from the live stylesheet. Toggle theme and density in the top bar.</p></div>
+</header>
+<div class="sections">
+
+<section class="section" aria-labelledby="d-color"><div class="section-head"><h2 id="d-color">Colour</h2></div>
+  <div class="groups">
+    <div class="group"><h3 class="eyebrow">Surfaces (0 canvas, 1 panel, 2 raised, 3 float)</h3><div class="ds-grid">{% for n, v in ref.surfaces %}{{ cell(n, v, "bg-" ~ n[2:]) }}{% endfor %}</div></div>
+    <div class="group"><h3 class="eyebrow">Text</h3><div class="ds-grid">{% for n, v in ref.texts %}<div class="ds-cell"><span class="ty-title fg-{{ n[2:] }}">The quick brown fox</span><span class="ds-name">{{ n }}</span><span class="ds-val">{{ v }}</span></div>{% endfor %}</div></div>
+    <div class="group"><h3 class="eyebrow">Borders</h3><div class="ds-grid">{% for n, v in ref.borders %}{{ cell(n, v, "bd-" ~ n[9:]) }}{% endfor %}</div></div>
+    <div class="group"><h3 class="eyebrow">Accent and state layers (state layers sit over a surface)</h3><div class="ds-grid">
+      {% for n, v in ref.accents %}{{ cell(n, v, "bg-" ~ n[2:]) }}{% endfor %}{% for n, v in ref.states %}{{ cell(n, v, "bg-" ~ n[2:]) }}{% endfor %}</div></div>
+    <div class="group"><h3 class="eyebrow">Signals (bg, fg, border) and lifecycle</h3><div class="ds-grid">
+      {% for s, toks in ref.signals %}<div class="ds-cell"><div class="ds-sw sg-{{ s }}">{{ s }}</div><span class="ds-val">{% for n, v in toks %}{{ n }}: {{ v }}<br>{% endfor %}</span></div>{% endfor %}
+      {% for s, toks in ref.lives %}<div class="ds-cell"><div class="ds-sw sg-{{ s }}">{{ s }}</div><span class="ds-val">{% for n, v in toks %}{{ n }}: {{ v }}<br>{% endfor %}</span></div>{% endfor %}</div></div>
+    <div class="group"><h3 class="eyebrow">Data-viz categorical: colour plus dash plus width</h3><div class="ds-grid">
+      {% for n, v, d, w in ref.viz %}<div class="ds-cell"><svg class="ds-line vz-{{ n[6:] }} da-{{ d }} vw-{{ w }}" viewBox="0 0 100 4" preserveAspectRatio="none" role="img" aria-label="{{ n }} sample line"><line x1="0" y1="2" x2="100" y2="2"/></svg><span class="ds-name">{{ n }} · {{ d }} · {{ w }}</span><span class="ds-val">{{ v }}</span></div>{% endfor %}</div>
+      <p class="ds-val">{% for n, v in ref.dashes %}{{ n }}: {{ v }}{% if not loop.last %} · {% endif %}{% endfor %} · {% for n, v in ref.widths %}{{ n }}: {{ v }}{% if not loop.last %} · {% endif %}{% endfor %}</p></div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="d-type"><div class="section-head"><h2 id="d-type">Type ramp</h2></div>
+  <table class="ds-table"><thead><tr><th>Token</th><th>Value</th><th>Role</th><th>Sample</th></tr></thead><tbody>
+  {% for n, v, role in ref.types %}<tr><td>{{ n }}</td><td>{{ v }}</td><td>{{ role }}</td><td class="ty-{{ n[5:] }}">Career Ops 1,284</td></tr>{% endfor %}</tbody></table>
+</section>
+
+<section class="section" aria-labelledby="d-space"><div class="section-head"><h2 id="d-space">Space</h2></div>
+  <div class="groups">
+    <div class="group"><h3 class="eyebrow">Scale</h3><table class="ds-table"><tbody>{% for n, v in ref.spaces %}<tr><td>{{ n }}</td><td>{{ v }}</td><td><div class="ds-bar sp-{{ n[8:] }}"></div></td></tr>{% endfor %}</tbody></table></div>
+    <div class="group"><h3 class="eyebrow">Semantic gaps and paddings (padding of the outer box; inner box shows the content)</h3><div class="ds-grid">
+      {% for n, v in ref.gaps %}<div class="ds-cell"><div class="ds-nest gp-{{ n[6:] }}"><div class="ds-inner"></div></div><span class="ds-name">{{ n }}</span><span class="ds-val">{{ v }}</span></div>{% endfor %}
+      {% for n, v in ref.pads %}<div class="ds-cell"><div class="ds-nest gp-{{ n[2:] }}"><div class="ds-inner"></div></div><span class="ds-name">{{ n }}</span><span class="ds-val">{{ v }}</span></div>{% endfor %}</div></div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="d-form"><div class="section-head"><h2 id="d-form">Radius, shadow, opacity, motion</h2></div>
+  <div class="groups">
+    <div class="group"><h3 class="eyebrow">Radius</h3><div class="ds-grid">{% for n, v in ref.radii %}<div class="ds-cell"><div class="ds-box rd-{{ n[9:] }}">{{ n[9:] }}</div><span class="ds-name">{{ n }}</span><span class="ds-val">{{ v }}</span></div>{% endfor %}</div></div>
+    <div class="group"><h3 class="eyebrow">Shadow</h3><div class="ds-grid">{% for n, v in ref.shadows %}<div class="ds-cell"><div class="ds-box rd-md sh-{{ n[9:] }}">{{ n[9:] }}</div><span class="ds-name">{{ n }}</span></div>{% endfor %}</div></div>
+    <div class="group"><h3 class="eyebrow">Opacity</h3><div class="ds-grid">{% for n, v in ref.opacities %}<div class="ds-cell"><div class="ds-box rd-md op-{{ n[5:] }}">{{ n[5:] }}</div><span class="ds-name">{{ n }}</span><span class="ds-val">{{ v }}</span></div>{% endfor %}</div></div>
+    <div class="group"><h3 class="eyebrow">Motion (hover a bar)</h3><div class="ds-grid">{% for n, v in ref.motion %}{% if n != "--ease-out" %}<div class="ds-cell"><div class="ds-box rd-md ds-box-hover mo-{{ n[6:] }}">hover</div><span class="ds-name">{{ n }}</span><span class="ds-val">{{ v }}</span></div>{% endif %}{% endfor %}</div>
+      <p class="ds-val">{% for n, v in ref.motion %}{% if n == "--ease-out" %}{{ n }}: {{ v }}{% endif %}{% endfor %}</p></div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="d-z"><div class="section-head"><h2 id="d-z">Z-index and breakpoints</h2></div>
+  <table class="ds-table"><thead><tr><th>Token</th><th>Value</th></tr></thead><tbody>{% for n, v in ref.zs %}<tr><td>{{ n }}</td><td>{{ v }}</td></tr>{% endfor %}{% for n, v in ref.bps %}<tr><td>{{ n }}</td><td>{{ v }}</td></tr>{% endfor %}</tbody></table>
+</section>
+
+<section class="section" aria-labelledby="d-comp"><div class="section-head"><h2 id="d-comp">Components (live)</h2></div>
+  <div class="groups">
+    <div class="group"><h3 class="eyebrow">Buttons</h3><div class="ds-row">{{ button("Primary", "primary") }}{{ button("Secondary", "secondary") }}{{ button("Tertiary", "tertiary") }}{{ button("Danger", "danger") }}{{ button("Disabled", "secondary", disabled=True) }}</div></div>
+    <div class="group"><h3 class="eyebrow">Segmented</h3><div class="ds-row">{{ segmented([("Board", "#", True), ("Table", "#", False)], "View") }}</div></div>
+    <div class="group"><h3 class="eyebrow">Badges: quiet, loud</h3><div class="ds-row">{{ badge("new") }}{{ badge("applied") }}{{ badge("interviewing") }}{{ badge("offer") }}{{ badge("rejected") }}{{ badge("offer", loud=True) }}{{ badge("rejected", loud=True) }}{{ badge("needs_manual", loud=True) }}</div></div>
+    <div class="group"><h3 class="eyebrow">Due glyphs and deltas</h3><div class="ds-row">
+      <span class="due" data-sev="critical">2 d late</span><span class="due" data-sev="high">today</span><span class="due">in 6 d</span>{{ date_cell("2026-11-20", True) }}
+      {{ delta({"direction": "up", "delta": 4, "current": 9, "pct": 80}, "up") }}{{ delta({"direction": "down", "delta": -3, "current": 2, "pct": -60}, "up") }}{{ delta({"direction": "flat", "delta": 0, "current": 5}, "up") }}</div></div>
+    <div class="group"><h3 class="eyebrow">Table row states (plain, hover, selected)</h3>
+      <div class="dt-wrap"><table class="dt"><caption class="sr-only">Row state samples</caption><thead><tr><th>Title</th><th>Status</th><th class="num-r">Fit</th></tr></thead><tbody>
+        <tr><td class="cell-primary">Plain row<span class="cell-sub">default</span></td><td>{{ badge("new") }}</td><td class="num-r">82</td></tr>
+        <tr class="is-hover"><td class="cell-primary">Hover row<span class="cell-sub">state-hover layer</span></td><td>{{ badge("shortlisted") }}</td><td class="num-r">91</td></tr>
+        <tr class="is-selected"><td class="cell-primary">Selected row<span class="cell-sub">state-selected + accent bar</span></td><td>{{ badge("applied") }}</td><td class="num-r">73</td></tr>
+      </tbody></table></div></div>
+    <div class="group"><h3 class="eyebrow">Card in a section</h3>
+      <section class="section" aria-labelledby="d-card-h"><div class="section-head"><h2 id="d-card-h">Section title</h2><span class="section-meta">3</span></div>
+        <div class="card"><p>Card body text on surface-1 with the card padding and radius. <a href="#">A link</a> and <span class="muted">muted text</span>.</p></div></section></div>
+  </div>
+</section>
+</div>
+{% endblock %}

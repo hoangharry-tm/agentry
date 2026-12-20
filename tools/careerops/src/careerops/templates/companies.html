@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% from "_macros.html" import live, badge, th, sort_ctl, pager, filter_bar, filter_field, segmented, cond_field, view_bar, bulk_check, bulk_bar, date_cell, table_empty with context %}
+{% from "partials/company_parts.html" import tstatus, pri, coverage, warm_path with context %}
+{%- set board = layout == 'board' -%}
+{% block title %}Companies{% endblock %}
+{% block main %}
+<header class="page-head">
+  <div class="page-title">
+    <h1>Companies</h1>
+    <p id="page-sub" class="page-sub">{% if board %}{{ data.total }} on the board{% else %}{{ data.total }} {{ 'match' if (state.active or f.view != 'all') else 'tracked' }}{% endif %}{% if f.view != 'all' %} · {{ views[f.view][0] }}{% endif %}{% if described %} · {{ described }}{% endif %}</p>
+  </div>
+  <div class="page-actions">
+    {{ segmented([("Table", qurl('/companies', params, layout=None), not board), ("Target board", qurl('/companies', params, layout='board'), board)], "Layout") }}
+  </div>
+</header>
+<div class="scroll-x co-views">
+  {% set view_items = [] %}{% for k, v in views.items() %}{% set _ = view_items.append((v[0], qurl('/companies', {'layout': params.get('layout')}, view=(k if k != 'all' else None)), f.view == k)) %}{% endfor %}
+  {{ segmented(view_items, "Built-in views") }}
+</div>
+<details class="filterbar" {{ 'open' if state.active }}>
+  <summary><span>Filters</span>{% if state.count %}<span class="filter-count num">{{ state.count }}</span>{% endif %}</summary>
+{% call filter_bar("/companies", "Filter companies", reset=qurl("/companies", {"layout": params.get("layout"), "view": params.get("view")}), hidden={"layout": ("board" if board else ""), "view": (f.view if f.view != "all" else ""), "sort": params.get("sort"), "dir": params.get("dir")}, oob="#page-sub,#view-bar") %}
+  {{ filter_field("Search", "q", state.q, type="search", bare=True, grow=True, placeholder="Search or priority:1", attrs={"data-filter-q": "", "aria-keyshortcuts": "/", "title": "Search, or combine filters: priority:1 -tag:fintech open_jobs:>=2"}) }}
+  {% if not board %}{{ cond_field(spec.get("target_status"), state, counts) }}{% endif %}
+  {{ cond_field(spec.get("priority"), state, counts) }}
+  {{ cond_field(spec.get("tier"), state, counts) }}
+  {{ cond_field(spec.get("industry"), state, counts) }}
+  {{ cond_field(spec.get("tags"), state, counts) }}
+  {{ cond_field(spec.get("warm"), state) }}
+  <details class="more-filters"{% for k in ("location", "ats_type", "open_jobs", "contacts", "last_touch", "deadline", "name", "domain", "why") %}{% if state.cond(k) %} open{% endif %}{% endfor %}>
+    <summary>More filters</summary>
+    <div class="filters-more">
+      {{ cond_field(spec.get("location"), state) }}
+      {{ cond_field(spec.get("ats_type"), state, counts) }}
+      {{ cond_field(spec.get("open_jobs"), state) }}
+      {{ cond_field(spec.get("contacts"), state) }}
+      {{ cond_field(spec.get("last_touch"), state) }}
+      {{ cond_field(spec.get("deadline"), state) }}
+      {{ cond_field(spec.get("name"), state) }}
+      {{ cond_field(spec.get("domain"), state) }}
+      {{ cond_field(spec.get("why"), state) }}
+    </div>
+  </details>
+{% endcall %}
+</details>
+{{ view_bar("companies", "/companies", state, chips, params, page_query, saved_views("companies", params), add_fields, counts=counts) }}
+{% block live %}
+<div id="live" {{ live(["companies","contacts","jobs"]) }}>
+{% if board %}
+  <div class="board co-board" aria-label="Companies by target status">
+    {% for s, rows in data.cols.items() %}
+    <section class="col{{ ' is-empty' if not rows }}"><h2 class="eyebrow col-title"><a href="{{ qurl('/companies', {}, view='untriaged') if s is none else qurl('/companies', {}, target_status=s) }}">{{ status_label[s] }}</a> <span class="count">{{ rows|length }}</span></h2>
+      {% for c in rows %}<a class="kcard co-card" href="/companies/{{ c.id }}">
+        <span class="co-card-top"><b class="kcard-title truncate" title="{{ c.name }}">{{ c.name }}</b>{{ pri(c.priority) }}</span>
+        <span class="kcard-co co-where" title="{{ c.industry or '' }}{{ ' · ' if c.industry and c.location }}{{ c.location or '' }}">{% if c.industry %}<span class="co-where-i">{{ c.industry }}</span>{% endif %}{% if c.industry and c.location %}<span class="co-where-s" aria-hidden="true">·</span>{% endif %}{% if c.location %}<span class="co-where-l">{{ c.location }}</span>{% endif %}{% if not (c.industry or c.location) %}<span class="muted">No industry set</span>{% endif %}</span>
+        <span class="co-card-row"><span class="co-open"><b class="num">{{ c.open_jobs }}</b> open</span>{% if c.dl %}<span class="kcard-date" data-tone="{{ c.dl.tone }}" title="Nearest deadline {{ c.dl.when }}">due {{ c.dl.text }}</span>{% endif %}</span>
+        {{ coverage(c.hot, c.warm_n, c.cold) }}
+        <span class="co-card-path">{% if c.path %}<span class="meta-k">warm</span> {{ c.path.via ~ ' → ' if c.path.via else '' }}{{ c.path.name }}{% else %}<span class="muted">No warm path</span>{% endif %}</span>
+      </a>{% endfor %}
+    </section>
+    {% endfor %}
+  </div>
+  {% if data.capped %}<p class="muted small">Showing the first {{ data.total }} companies. Narrow the filters to see the rest.</p>{% endif %}
+{% else %}
+  {% set cols = [("name","Company"),("priority","Priority"),("status","Status"),("contacts","Contacts"),("open_jobs","Open jobs"),("deadline","Deadline"),("last_touch","Last touch")] %}
+  {{ sort_ctl(cols, f.sort, f.dir, '/companies', params) }}
+  <div class="dt-wrap table-region" data-rows><table class="dt table-stack co-table"><caption class="sr-only">Companies, sorted by {{ f.sort }} {{ f.dir }}</caption>
+    <thead><tr>{{ bulk_check() }}{{ th('Company', 'name', f.sort, f.dir, '/companies', params) }}{{ th('Priority', 'priority', f.sort, f.dir, '/companies', params) }}{{ th('Status', 'status', f.sort, f.dir, '/companies', params) }}{{ th('Coverage', 'contacts', f.sort, f.dir, '/companies', params) }}{{ th('Best warm path') }}{{ th('Open jobs', 'open_jobs', f.sort, f.dir, '/companies', params, num=True) }}{{ th('Next deadline', 'deadline', f.sort, f.dir, '/companies', params) }}{{ th('Best status') }}{{ th('Last touch', 'last_touch', f.sort, f.dir, '/companies', params) }}</tr></thead>
+    <tbody>
+    {% for c in data.rows %}<tr data-row tabindex="-1" data-href="/companies/{{ c.id }}">{{ bulk_check(c.id, "Select " ~ c.name) }}
+      <td class="cell-primary"><a class="truncate" href="/companies/{{ c.id }}" title="{{ c.name }}{% if c.industry %} · {{ c.industry }}{% endif %}{% if c.location %} · {{ c.location }}{% endif %}">{{ c.name }}</a></td>
+      <td data-label="Priority">{{ pri(c.priority) }}</td>
+      <td data-label="Status">{{ tstatus(c.target_status) }}</td>
+      <td class="co-wide" data-label="Coverage">{{ coverage(c.hot, c.warm_n, c.cold) }}</td>
+      <td class="co-wide cell-text" data-label="Best warm path">{{ warm_path(c.path) }}</td>
+      <td class="num num-r" data-label="Open jobs">{{ c.open_jobs }}</td>
+      <td class="num" data-label="Deadline">{% if c.dl %}<span class="kcard-date" data-tone="{{ c.dl.tone }}" title="Nearest deadline {{ c.deadline }}">{{ c.dl.text }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+      <td class="co-wide" data-label="Best status">{% if c.best_status %}{{ badge(c.best_status) }}{% else %}<span class="muted">—</span>{% endif %}</td>
+      <td class="num" data-label="Last touch">{% if c.last_touch %}{{ c.last_touch|ago }}{% else %}<span class="muted">never</span>{% endif %}</td></tr>
+    {% else %}{{ table_empty(10, "No companies match" if (state.active or f.view != 'all') else "No companies yet", "Try clearing a filter." if (state.active or f.view != 'all') else "The scout lane adds companies as it finds jobs.", "/companies" if (state.active or f.view != 'all') else None, "Reset filters") }}{% endfor %}
+    </tbody></table></div>
+  {{ pager(f, '/companies', data.total, data.pages) }}
+  {{ bulk_bar("companies", bulk_actions("companies"), data.total, page_query, "companies") }}
+{% endif %}
+</div>
+{% endblock %}
+{% endblock %}

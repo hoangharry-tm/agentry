@@ -1,0 +1,101 @@
+/* /_design only (loaded by templates/design.html). Swatch/ramp classes paint tokens; the page lists them from tokens/*.css. Tokens only: no raw values. */
+.ds-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: var(--gap-item); }
+.ds-cell { display: flex; flex-direction: column; gap: var(--gap-related); min-width: 0; }
+.ds-name { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--text-secondary); overflow-wrap: anywhere; }
+.ds-val { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--text-tertiary); overflow-wrap: anywhere; }
+.ds-sw { display: grid; place-items: center; height: 3.5rem; border: var(--line-strong); border-radius: var(--radius-md); font-size: var(--fs-meta); }
+.ds-row { display: flex; align-items: center; gap: var(--gap-group); flex-wrap: wrap; }
+.ds-table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: var(--fs-meta); } /* a wide token table scrolls instead of wrapping words */
+.ds-table th, .ds-table td { white-space: nowrap; }
+.ds-table th, .ds-table td { text-align: left; padding: var(--gap-related) var(--gap-item); border-bottom: var(--line); }
+.ds-table td:first-child { font-family: var(--font-mono); }
+.ds-bar { height: var(--space-3); background: var(--accent); border-radius: var(--radius-sm); }
+.ds-nest { border: var(--line-strong); border-radius: var(--radius-md); background: var(--surface-2); }
+.ds-inner { height: var(--space-5); background: var(--surface-1); border: var(--line-strong); border-radius: var(--radius-sm); }
+.ds-box { display: grid; place-items: center; height: 4.5rem; background: var(--surface-1); border: var(--line); }
+.ds-box-hover:hover { background: var(--surface-2); }
+.ds-line { width: 100%; height: var(--space-4); fill: none; stroke-linecap: butt; }
+.ds-line line { stroke: currentColor; }
+.bg-surface-0 { background: var(--surface-0); }
+.bg-surface-1 { background: var(--surface-1); }
+.bg-surface-2 { background: var(--surface-2); }
+.bg-surface-3 { background: var(--surface-3); }
+.bg-accent { background: var(--accent); }
+.bg-accent-wash { background: var(--accent-wash); }
+.bg-state-hover { background: var(--state-hover); }
+.bg-state-active { background: var(--state-active); }
+.bg-state-selected { background: var(--state-selected); }
+.bg-accent-text { background: var(--accent-text); }
+.fg-text-primary { color: var(--text-primary); }
+.fg-text-secondary { color: var(--text-secondary); }
+.fg-text-tertiary { color: var(--text-tertiary); }
+.fg-text-disabled { color: var(--text-disabled); }
+.bd-subtle { border-color: var(--border-subtle); }
+.bd-default { border-color: var(--border-default); }
+.bd-strong { border-color: var(--border-strong); }
+.sg-positive { background: var(--positive-bg); color: var(--positive-fg); border-color: var(--positive-border); }
+.sg-negative { background: var(--negative-bg); color: var(--negative-fg); border-color: var(--negative-border); }
+.sg-warning { background: var(--warning-bg); color: var(--warning-fg); border-color: var(--warning-border); }
+.sg-info { background: var(--info-bg); color: var(--info-fg); border-color: var(--info-border); }
+.sg-agent { background: var(--agent-bg); color: var(--agent-fg); border-color: var(--agent-border); }
+.sg-neutral { background: var(--neutral-bg); color: var(--neutral-fg); border-color: var(--neutral-border); }
+.sg-life-1 { background: var(--life-1-bg); color: var(--life-1-fg); border-color: var(--life-1-border); }
+.sg-life-2 { background: var(--life-2-bg); color: var(--life-2-fg); border-color: var(--life-2-border); }
+.sg-life-3 { background: var(--life-3-bg); color: var(--life-3-fg); border-color: var(--life-3-border); }
+.vz-1 { color: var(--viz-1); }
+.vz-2 { color: var(--viz-2); }
+.vz-3 { color: var(--viz-3); }
+.vz-4 { color: var(--viz-4); }
+.vz-5 { color: var(--viz-5); }
+.vz-6 { color: var(--viz-6); }
+.da-solid { stroke-dasharray: var(--viz-dash-solid); }
+.da-long { stroke-dasharray: var(--viz-dash-long); }
+.da-short { stroke-dasharray: var(--viz-dash-short); }
+.da-dot { stroke-dasharray: var(--viz-dash-dot); }
+.vw-thin { stroke-width: var(--viz-w-thin); }
+.vw-mid { stroke-width: var(--viz-w-mid); }
+.vw-bold { stroke-width: var(--viz-w-bold); }
+.ty-micro { font-size: var(--fs-micro); line-height: var(--lh-snug); }
+.ty-meta { font-size: var(--fs-meta); line-height: var(--lh-snug); }
+.ty-ui { font-size: var(--fs-ui); line-height: var(--lh-snug); }
+.ty-body { font-size: var(--fs-body); line-height: var(--lh-snug); }
+.ty-title { font-size: var(--fs-title); line-height: var(--lh-snug); }
+.ty-h1 { font-size: var(--fs-h1); line-height: var(--lh-snug); }
+.ty-hero { font-size: var(--fs-hero); line-height: var(--lh-snug); }
+.sp-0 { width: var(--space-0); }
+.sp-1 { width: var(--space-1); }
+.sp-2 { width: var(--space-2); }
+.sp-3 { width: var(--space-3); }
+.sp-4 { width: var(--space-4); }
+.sp-5 { width: var(--space-5); }
+.sp-6 { width: var(--space-6); }
+.sp-7 { width: var(--space-7); }
+.sp-8 { width: var(--space-8); }
+.gp-related { padding: var(--gap-related); }
+.gp-item { padding: var(--gap-item); }
+.gp-group { padding: var(--gap-group); }
+.gp-section { padding: var(--gap-section); }
+.gp-page { padding: var(--gap-page); }
+.gp-pad-control-x { padding: var(--pad-control-x); }
+.gp-pad-cell-x { padding: var(--pad-cell-x); }
+.gp-pad-card { padding: var(--pad-card); }
+.gp-pad-panel { padding: var(--pad-panel); }
+.gp-pad-region { padding: var(--pad-region); }
+.gp-gutter-page { padding: var(--gutter-page); }
+.rd-sm { border-radius: var(--radius-sm); }
+.rd-md { border-radius: var(--radius-md); }
+.rd-lg { border-radius: var(--radius-lg); }
+.rd-pill { border-radius: var(--radius-pill); }
+.sh-1 { box-shadow: var(--shadow-1); }
+.sh-2 { box-shadow: var(--shadow-2); }
+.sh-sheet { box-shadow: var(--shadow-sheet); }
+.mo-1 { padding-left: var(--space-2); transition: padding-left var(--dur-1) var(--ease-out); }
+.mo-1:hover { padding-left: var(--space-7); }
+.mo-2 { padding-left: var(--space-2); transition: padding-left var(--dur-2) var(--ease-out); }
+.mo-2:hover { padding-left: var(--space-7); }
+.mo-3 { padding-left: var(--space-2); transition: padding-left var(--dur-3) var(--ease-out); }
+.mo-3:hover { padding-left: var(--space-7); }
+.op-muted { opacity: var(--op-muted); }
+.op-disabled { opacity: var(--op-disabled); }
+.op-faint { opacity: var(--op-faint); }
+.dt tbody tr.is-hover > td { background-image: var(--c-hover); }

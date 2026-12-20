@@ -41,10 +41,10 @@ profile hermes-browser-harness /home/hermes/.hermes/tools/python-*/bin/python3.1
   unix (create, bind, listen, accept, connect, send, receive, getattr, setopt, shutdown) type=stream,
 
   # ---- the job-apply flow's files ----
-  /home/hermes/shared/app/packages/**                       r,    # upload sources (resume, cover letter PDFs)
-  /home/hermes/shared/app/packages/*/screens/**             rw,   # screenshots
-  /home/hermes/shared/app/inbox/verification.jsonl          r,    # read only; no write anywhere else in inbox
-  /home/hermes/shared/app/packages/*/             r,
+  /home/hermes/shared/career/packages/**                       r,    # upload sources (resume, cover letter PDFs)
+  /home/hermes/shared/career/packages/*/screens/**             rw,   # screenshots
+  /home/hermes/shared/career/inbox/verification.jsonl          r,    # read only; no write anywhere else in inbox
+  /home/hermes/shared/career/packages/*/             r,
 
   # ---- network: CDP over loopback to the gateway-launched Chromium (BU_CDP_URL/WS). AppArmor 4.0 cannot restrict
   # to loopback, so this also allows arbitrary outbound from model Python (documented residual risk) ----
@@ -74,8 +74,8 @@ profile hermes-browser-harness /home/hermes/.hermes/tools/python-*/bin/python3.1
   audit deny /home/hermes/.hermes/{backups,sessions,memories,logs,cron,gateway,platforms,plugins,pairing}/** rwklx,
   audit deny /home/hermes/.hermes/profiles/*/{backups,sessions,memories,logs,cron,platforms,plugins,pairing}/** rwklx,
   audit deny /home/hermes/.ssh/**                               rwklx,
-  audit deny /home/hermes/shared/app/{db,docs,recordings}/** rwklx,        # appdb + profile data (sensitive data)
-  audit deny /home/hermes/shared/app/inbox/** wklx,
+  audit deny /home/hermes/shared/career/{db,docs,recordings}/** rwklx,        # careerdb + profile.md (personal data)
+  audit deny /home/hermes/shared/career/inbox/** wklx,
   audit deny /root/**                                           rwklx,
   audit deny /etc/hermes*/**                                    rwklx,
   audit deny /etc/{shadow,sudoers,sudoers.d/**}                 rwklx,

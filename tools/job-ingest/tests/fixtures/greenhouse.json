@@ -1,0 +1,183 @@
+{
+ "jobs": [
+  {
+   "absolute_url": "https://databricks.com/company/careers/open-positions/job?gh_jid=6866538002",
+   "data_compliance": [
+    {
+     "type": "gdpr",
+     "requires_consent": false,
+     "requires_processing_consent": false,
+     "requires_retention_consent": false,
+     "retention_period": null,
+     "demographic_data_consent_applies": false
+    }
+   ],
+   "education": "education_required",
+   "internal_job_id": 5608385002,
+   "location": {
+    "name": "Mountain View, California; San Francisco, California"
+   },
+   "id": 6866538002,
+   "updated_at": "2026-11-19T16:47:39-05:00",
+   "requisition_id": "P-972",
+   "title": "Data Science Intern (2027 Start)",
+   "company_name": "Databricks",
+   "first_published": "2023-08-17T17:41:34-04:00",
+   "language": "en",
+   "application_deadline": null,
+   "content": "&lt;p&gt;&lt;small&gt;(P-972)&lt;/small&gt;&lt;/p&gt;\n&lt;p&gt;At Databricks, we are passionate about helping data teams solve the world&#39;s toughest problems \u2014 from making the next mode of transportation a reality to accelerating the development of medical breakthroughs. We do this by building and running the world&#39;s best data and AI infrastructure platform so our customers can use deep data insights to improve their business.&lt;/p&gt;\n&lt;p&gt;As a Data Science Intern, you will join the Data team of data scientists and engineers to turn Databricks business and operations data into insights for product design, strategies for customer acquisition/retention, and optimizations to engineering system efficiency/stability/performance. The Data team also functions as an internal &quot;customer&quot; that dogfoods the Databricks platform and drives product improvements.&lt;/p&gt;\n&lt;p&gt;We are hiring for the Mountain View &amp;amp; San Francisco offices. We will discuss more with you as you move through the process!&lt;/p&gt;\n&lt;p&gt;&lt;strong&gt;The Impact You Will Have&lt;/strong&gt;&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;Work with the Data team and internal stakeholders (Product, Customer Success, Engineering, Sales, Marketing and Finance) to use data to solve problems&lt;/li&gt;\n&lt;li&gt;Apply your expertise in data science methodologies such as causal inference modeling and recommender systems to real data to deliver insights and/or deploy algorithms to the Databricks platform&lt;/li&gt;\n&lt;li&gt;Manage your own project end-to-end from data exploration to presenting insights to stakeholders&amp;nbsp; and/or deployment an algorithm in a product environment&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;&lt;strong&gt;What We Look For&lt;/strong&gt;&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;You will graduate in fall 2027 or spring 2028 with a Master&#39;s or PhD degree in a quantitative field (e.g., Statistics, Math, Computer Science, Physics, Economics, Operational Research or Engineering)&lt;/li&gt;\n&lt;li&gt;Proven ability to work with data in SQL and Python&lt;/li&gt;\n&lt;li&gt;Experience with multiple statistical data analysis and machine learning methods such as generalized linear regression, regression and classification trees, unsupervised learning methods, causal inference, stochastic processes, time series forecasting&lt;/li&gt;\n&lt;li&gt;You are excited to solve ambiguous problems with a collaborative team&lt;/li&gt;\n&lt;/ul&gt;&lt;div class=&quot;content-pay-transparency&quot;&gt;&lt;div class=&quot;pay-input&quot;&gt;&lt;div class=&quot;description&quot;&gt;&lt;p&gt;&amp;nbsp;&lt;/p&gt;\n&lt;p&gt;&lt;strong&gt;Pay Range Transparency&lt;/strong&gt;&lt;/p&gt;\n&lt;p&gt;&lt;span style=&quot;font-weight: 400; font-size: 14px;&quot;&gt;Databricks is committed to fair and equitable compensation practices. The pay range(s) for this role is listed below and represents the expected salary range for non-commissionable roles or on-target earnings for commissionable roles.",
+   "departments": [
+    {
+     "id": 4143128002,
+     "name": "University Recruiting - Engineering",
+     "child_ids": [],
+     "parent_id": 4001023002
+    }
+   ],
+   "offices": [
+    {
+     "id": 4056362002,
+     "name": "Mountain View, California",
+     "location": "Mountain View, California",
+     "child_ids": [],
+     "parent_id": 4033534002
+    }
+   ],
+   "include_ai_disclaimer": null,
+   "ai_opt_out_request_url": null
+  },
+  {
+   "absolute_url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8787352002",
+   "data_compliance": [
+    {
+     "type": "gdpr",
+     "requires_consent": false,
+     "requires_processing_consent": false,
+     "requires_retention_consent": false,
+     "retention_period": null,
+     "demographic_data_consent_applies": false
+    }
+   ],
+   "education": "education_required",
+   "internal_job_id": 6515396002,
+   "location": {
+    "name": "San Francisco, California; Seattle, Washington"
+   },
+   "id": 8787352002,
+   "updated_at": "2026-11-19T16:47:39-05:00",
+   "requisition_id": "P-1594",
+   "title": "Product Design Intern (2027 Start)",
+   "company_name": "Databricks",
+   "first_published": "2026-10-09T19:07:09-04:00",
+   "language": "en",
+   "application_deadline": null,
+   "content": "&lt;p&gt;(P-1594)&lt;/p&gt;\n&lt;p&gt;At Databricks, we are passionate about helping data teams solve the world&#39;s toughest problems \u2014 from making the next mode of transportation a reality to accelerating the development of medical breakthroughs. We do this by building and running the world&#39;s best data and AI infrastructure platform so our customers can use deep data insights to improve their business.&lt;/p&gt;\n&lt;p&gt;As a Product&lt;strong&gt; &lt;/strong&gt;Design&lt;strong&gt; &lt;/strong&gt;Intern,&lt;strong&gt; &lt;/strong&gt;you will&lt;strong&gt; &lt;/strong&gt;join a&lt;strong&gt; &lt;/strong&gt;team that works diligently to understand and solve our customers&#39; most challenging problems&lt;strong&gt;. &lt;/strong&gt;You will learn how to be a successful product designer at a high-growth enterprise technology company that operates at the&lt;strong&gt; &lt;/strong&gt;important&lt;strong&gt; &lt;/strong&gt;intersection of data and AI. You will have a dedicated mentor and will join our 2026 intern cohort where you&#39;ll connect with product managers, engineers, designers, account teams, other interns, and leaders from across the company.&lt;/p&gt;\n&lt;p&gt;This is a 12-week paid summer internship program.&lt;/p&gt;\n&lt;p&gt;&lt;strong&gt;The impact you will have:&lt;/strong&gt;&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;Work with a cross-functional team to build features for the Databricks platform&lt;/li&gt;\n&lt;li&gt;Manage your project end-to-end, from discovery and ideation through final design prototype for engineering to implement from&lt;/li&gt;\n&lt;li&gt;Conduct research with customers to better understand their needs and improve your design&amp;nbsp;&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;&lt;strong&gt;What we look for:&lt;/strong&gt;&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;Pursuing a degree in design, human-computer interaction, or a related field with an expected graduation date of December 2027 or Spring 2028&lt;/li&gt;\n&lt;li&gt;You have excellent interaction design skills with knowledge of user-centered design methodologies and usability.&lt;/li&gt;\n&lt;li&gt;You have a proven ability to efficiently build interactive prototypes leveraging the latest in AI tooling.&amp;nbsp;&lt;/li&gt;\n&lt;li&gt;You use analytical skills to make data-driven decisions (e.g. analyze product usage) and can conduct basic usability testing and semi-structured interviews.&lt;/li&gt;\n&lt;li&gt;You have exceptional communication and storytelling skills, with the ability to make complex topics simple and clearly communicate nuance to partners (engineers, customers, field, etc.) in both written and verbal form&lt;/li&gt;\n&lt;li&gt;You are excited to solve ambiguous problems with a collaborative team&lt;/li&gt;\n&lt;/ul&gt;&lt;div class=&quot;content-pay-transparency&quot;&gt;&lt;div class=&quot;pay-input&quot;&gt;&lt;div class=&quot;description&quot;&gt;&lt;p&gt;&lt;strong&gt;Pay Range Transparency&lt;/strong&gt;&lt;/p&gt;\n&lt;p&gt;&lt;span style=&quot;font-weight: 400; f",
+   "departments": [
+    {
+     "id": 4143129002,
+     "name": "University Recruiting - Product",
+     "child_ids": [],
+     "parent_id": 4001023002
+    }
+   ],
+   "offices": [],
+   "include_ai_disclaimer": null,
+   "ai_opt_out_request_url": null
+  },
+  {
+   "absolute_url": "https://databricks.com/company/careers/open-positions/job?gh_jid=6865687002",
+   "data_compliance": [
+    {
+     "type": "gdpr",
+     "requires_consent": false,
+     "requires_processing_consent": false,
+     "requires_retention_consent": false,
+     "retention_period": null,
+     "demographic_data_consent_applies": false
+    }
+   ],
+   "education": "education_required",
+   "internal_job_id": 5607973002,
+   "location": {
+    "name": "Bellevue, Washington; Mountain View, California; San Francisco, California; Vancouver, Canada"
+   },
+   "id": 6865687002,
+   "updated_at": "2026-11-19T16:47:39-05:00",
+   "requisition_id": "P-963",
+   "title": "Software Engineering Intern (2027)",
+   "company_name": "Databricks",
+   "first_published": "2023-08-04T12:18:37-04:00",
+   "language": "en",
+   "application_deadline": null,
+   "content": "&lt;p&gt;P-963&lt;/p&gt;\n&lt;p&gt;At Databricks, we are passionate about helping data teams solve the world&#39;s toughest problems \u2014 from making the next mode of transportation a reality to accelerating the development of medical breakthroughs. We do this by building and running the world&#39;s best data and AI infrastructure platform so our customers can use deep data insights to improve their business.&lt;/p&gt;\n&lt;p&gt;As a Software Engineering Intern, you will join a team of engineers to build features that contribute directly to the Databricks platform. We&#39;re hiring across all of our teams, including full stack, backend, infrastructure, systems, tools, cloud, databases, and customer-facing products. You will have a dedicated mentor and will join our summer 2027 intern cohort where you&#39;ll connect with engineers, other interns, and leaders from across the company.&lt;/p&gt;\n&lt;p&gt;We are hiring Software Engineering Interns across multiple offices. Please apply for the single location that you&#39;re the most interested in, and we will discuss more with you as you move through the process. We can only consider one application in 30 days.&amp;nbsp;&lt;/p&gt;\n&lt;p&gt;&lt;strong&gt;The impact you will have:&lt;/strong&gt;&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;Work with a team to build features for the Databricks platform&lt;/li&gt;\n&lt;li&gt;Manage your project end-to-end, including design, code, and feedback&lt;/li&gt;\n&lt;li&gt;Learn about building a platform that scales quickly while maintaining quality and security&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;&lt;strong&gt;What we look for:&lt;/strong&gt;&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;You will graduate in fall 2027 or spring 2028 with a degree in Computer Science, Engineering, or related subject&lt;/li&gt;\n&lt;li&gt;You have implementation skills with a general purpose program language, such as Python, Java, or C++&lt;/li&gt;\n&lt;li&gt;You have good knowledge of algorithms, data structures, and OOP principles&lt;/li&gt;\n&lt;li&gt;You are excited to solve ambiguous problems with a collaborative team&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;You can select one of the following programs through this application: Summer 16-week co-op, or Summer 12-week internship. Co-ops are only available to students enrolled in a co-op program.&lt;/p&gt;\n&lt;p&gt;&amp;nbsp;&lt;/p&gt;&lt;div class=&quot;content-pay-transparency&quot;&gt;&lt;div class=&quot;pay-input&quot;&gt;&lt;div class=&quot;description&quot;&gt;&lt;p&gt;&amp;nbsp;&lt;/p&gt;\n&lt;p&gt;&lt;strong&gt;Pay Range Transparency&lt;/strong&gt;&lt;/p&gt;\n&lt;p&gt;&lt;span style=&quot;font-weight: 400; font-size: 14px;&quot;&gt;Databricks is committed to fair and equitable compensation practices. The pay range(s) for this role is listed below and represents the expected salary range for non-commissionable roles or on-target earnings for commissionable roles.&amp;nbsp; Actual compensation packages are based on several factors that are unique to each candidate, including ",
+   "departments": [
+    {
+     "id": 4143128002,
+     "name": "University Recruiting - Engineering",
+     "child_ids": [],
+     "parent_id": 4001023002
+    }
+   ],
+   "offices": [
+    {
+     "id": 4056362002,
+     "name": "Mountain View, California",
+     "location": "Mountain View, California",
+     "child_ids": [],
+     "parent_id": 4033534002
+    }
+   ],
+   "include_ai_disclaimer": null,
+   "ai_opt_out_request_url": null
+  },
+  {
+   "absolute_url": "https://databricks.com/company/careers/open-positions/job?gh_jid=6544383002",
+   "data_compliance": [
+    {
+     "type": "gdpr",
+     "requires_consent": false,
+     "requires_processing_consent": false,
+     "requires_retention_consent": false,
+     "retention_period": null,
+     "demographic_data_consent_applies": false
+    }
+   ],
+   "education": "education_required",
+   "internal_job_id": 4756920002,
+   "location": {
+    "name": "Mountain View, California"
+   },
+   "id": 6544383002,
+   "updated_at": "2026-11-19T16:47:39-05:00",
+   "requisition_id": "P-97",
+   "title": "Senior Software Engineer - Database Engine Internals",
+   "company_name": "Databricks",
+   "first_published": "2023-06-23T18:47:21-04:00",
+   "language": "en",
+   "application_deadline": null,
+   "content": "&lt;p&gt;Our mission at Databricks is to radically simplify the whole data lifecycle from ingestion to ETL, BI, and all the way up to ML/AI with a unified platform. To achieve this goal, we believe the data warehouse architecture as we know it today will be replaced by a new architectural pattern, Lakehouse (&lt;a href=&quot;http://cidrdb.org/cidr2021/papers/cidr2021_paper17.pdf&quot; target=&quot;_blank&quot;&gt;CIDR 2021 paper&lt;/a&gt;), open platforms that unify data warehousing and advanced analytics. The new architecture will help address several major challenges, including data staleness, reliability, total cost of ownership, data lock-in, and limited use-case support.&lt;/p&gt;\n&lt;p&gt;A critical part of realizing this vision is the next generation (decoupled) query engine and structured storage system that can outperform specialized data warehouses in relational query performance, yet retain the expressiveness and of general purpose systems such as Apache Spark\u2122 to support diverse workloads ranging from ETL to data science.&lt;/p&gt;\n&lt;p&gt;As part of this team, you will be working in one or more of the following areas to design and implement these next gen systems that leapfrog state-of-the-art:&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;Query compilation and optimization&lt;/li&gt;\n&lt;li&gt;Distributed query execution and scheduling&lt;/li&gt;\n&lt;li&gt;Vectorized execution engine&lt;/li&gt;\n&lt;li&gt;Data security&lt;/li&gt;\n&lt;li&gt;Resource management&lt;/li&gt;\n&lt;li&gt;Transaction coordination&lt;/li&gt;\n&lt;li&gt;Efficient storage structures (encodings, indexes)&lt;/li&gt;\n&lt;li&gt;Automatic physical data optimization&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;&lt;strong&gt;What we look for:&lt;/strong&gt;&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;A passion for database systems, storage systems, distributed systems, language design, or performance optimization&lt;/li&gt;\n&lt;li&gt;Experience working towards a multi-year vision with incremental deliverables&lt;/li&gt;\n&lt;li&gt;Motivated by delivering customer value and impact&lt;/li&gt;\n&lt;li&gt;5+ years of experience working in a related system (preferred)&lt;/li&gt;\n&lt;li&gt;Optional: PhD in databases or distributed systems&lt;/li&gt;\n&lt;/ul&gt;&lt;div class=&quot;content-pay-transparency&quot;&gt;&lt;div class=&quot;pay-input&quot;&gt;&lt;div class=&quot;description&quot;&gt;&lt;p&gt;&amp;nbsp;&lt;/p&gt;\n&lt;p&gt;&lt;strong&gt;Pay Range Transparency&lt;/strong&gt;&lt;/p&gt;\n&lt;p&gt;&lt;span style=&quot;font-weight: 400; font-size: 14px;&quot;&gt;Databricks is committed to fair and equitable compensation practices. The pay range(s) for this role is listed below and represents the expected salary range for non-commissionable roles or on-target earnings for commissionable roles.&amp;nbsp; Actual compensation packages are based on several factors that are unique to each candidate, including but not limited to job-related skills, depth of experience, relevant certifications and training, and specific wor",
+   "departments": [
+    {
+     "id": 4115423002,
+     "name": "Engineering - Pipeline",
+     "child_ids": [],
+     "parent_id": null
+    }
+   ],
+   "offices": [
+    {
+     "id": 4000514002,
+     "name": "San Francisco, California",
+     "location": "San Francisco, California",
+     "child_ids": [],
+     "parent_id": 4033534002
+    }
+   ],
+   "include_ai_disclaimer": null,
+   "ai_opt_out_request_url": null
+  }
+ ],
+ "meta": {
+  "total": 4
+ }
+}

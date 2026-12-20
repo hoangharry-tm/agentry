@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "_macros.html" import live, badge, fit, pager, th, sort_ctl, filter_bar, filter_field, segmented, button, cond_field, view_bar with context %}
+{% block title %}Jobs{% endblock %}
+{% block main %}
+<header class="page-head">
+  <div class="page-title">
+    <h1>Jobs</h1>
+    <p id="page-sub" class="page-sub">{% if f.view == 'board' %}{{ data.cols.values()|map('length')|sum }} on the board{% else %}{{ data.total }} {{ 'match' if state.active else 'total' }}{% endif %}{% if described %} · {{ described }}{% endif %}</p>
+  </div>
+  <div class="page-actions">
+    {{ button("Add job", "primary", attrs={"data-edit": "/jobs/new", "data-edit-title": "Add job"}) }}
+    {{ segmented([("Board", qurl('/jobs', params, view=None), f.view == 'board'), ("Table", qurl('/jobs', params, view='table'), f.view == 'table')], "Layout") }}
+  </div>
+</header>
+<details class="filterbar" {{ 'open' if state.active }}>
+  <summary><span>Filters</span>{% if state.count %}<span class="filter-count num">{{ state.count }}</span>{% endif %}</summary>
+{% call filter_bar("/jobs", "Filter jobs", reset=("/jobs?view=table" if f.view == "table" else "/jobs"), hidden={"view": (f.view if f.view == "table" else ""), "sort": params.get("sort"), "dir": params.get("dir")}, oob="#page-sub,#view-bar") %}
+  {{ filter_field("Search", "q", state.q, type="search", bare=True, grow=True, placeholder="Search, or try status:applied fit:>=70 -remote:onsite", attrs={"data-filter-q": "", "aria-keyshortcuts": "/"}) }}
+  {% if f.view == 'table' %}{{ cond_field(spec.get("status"), state, counts) }}{% endif %}
+  {{ cond_field(spec.get("company"), state, counts) }}
+  {{ cond_field(spec.get("fit"), state) }}
+  {{ cond_field(spec.get("remote"), state, counts) }}
+  {{ cond_field(spec.get("season"), state, counts) }}
+  {{ cond_field(spec.get("source"), state, counts) }}
+  {{ cond_field(spec.get("deadline"), state) }}
+  <details class="more-filters"{% if state.cond("title") or state.cond("location") or state.cond("posted") or state.cond("updated") or state.cond("company.target_status") or state.cond("company.priority") %} open{% endif %}>
+    <summary>More filters</summary>
+    <div class="filters-more">
+      {{ cond_field(spec.get("title"), state) }}
+      {{ cond_field(spec.get("location"), state) }}
+      {{ cond_field(spec.get("posted"), state) }}
+      {{ cond_field(spec.get("updated"), state) }}
+      {{ cond_field(spec.get("company.target_status"), state) }}
+      {{ cond_field(spec.get("company.priority"), state) }}
+    </div>
+  </details>
+{% endcall %}
+</details>
+{{ view_bar("jobs", "/jobs", state, chips, params, page_query, saved_views("jobs", params), add_fields, counts=counts) }}
+{% block live %}
+<div id="live" {{ live(["jobs"]) }}>
+{% if f.view == 'board' %}
+  <div class="board" aria-label="Jobs by status">
+    {% set exit_set = ["rejected", "closed", "skipped", "needs_manual"] %}
+    {% for s, rows in data.cols.items() if s not in exit_set %}
+    <section class="col{{ ' is-empty' if not rows }}"><h2 class="eyebrow col-title"><a href="{{ qurl('/jobs', {}, status=s, view='table') }}">{{ s|label }}</a> <span class="count">{{ rows|length }}</span></h2>
+      {% for j in rows %}<a class="kcard kcard-job" href="/jobs/{{ j.id }}"><span class="kcard-co">{{ j.company }}</span><b class="kcard-title" title="{{ j.title }}">{{ j.title }}</b>
+        <span class="kcard-meta">{% if j.fit_score is not none %}<span class="kcard-fit"><span class="meta-k">fit</span> <b class="num">{{ j.fit_score }}</b></span>{% endif %}{% if j.contacts %}<span class="kcard-fit" title="People you know at {{ j.company }}"><span class="meta-k">know</span> <b class="num">{{ j.contacts }}</b></span>{% endif %}{% if j.dl %}<span class="kcard-date" data-tone="{{ j.dl.tone }}" title="Deadline {{ j.dl.when }}">due {{ j.dl.text }}</span>{% elif j.posted_at %}<span class="kcard-date" title="Posted {{ j.posted_at[:10] }}">posted {{ j.posted_at|ago }}</span>{% endif %}</span></a>{% endfor %}
+    </section>
+    {% endfor %}
+    {% set exits = [] %}{% for s in exit_set %}{% for j in data.cols.get(s, []) %}{% set _ = exits.append((s, j)) %}{% endfor %}{% endfor %}
+    {% if exits %}
+    <section class="col col-exits"><h2 class="eyebrow col-title">Exits <span class="count">{{ exits|length }}</span></h2>
+      {% for s, j in exits %}<a class="kcard kcard-job" href="/jobs/{{ j.id }}"><span class="kcard-co">{{ j.company }}</span><b class="kcard-title" title="{{ j.title }}">{{ j.title }}</b><span class="kcard-meta">{{ badge(s) }}</span></a>{% endfor %}
+    </section>
+    {% endif %}
+  </div>
+{% else %}
+  {% set cols = [("title","Title"),("company","Company"),("status","Status"),("fit","Fit"),("contacts","People you know"),("deadline","Deadline"),("updated","Updated")] %}
+  {{ sort_ctl(cols, f.sort, f.dir, '/jobs', params) }}
+  <div class="dt-wrap table-region" data-rows><table class="dt table-stack"><caption class="sr-only">Jobs, sorted by {{ f.sort }} {{ f.dir }}</caption>
+    <thead><tr>{% for k, label in cols %}{{ th(label, k, f.sort, f.dir, '/jobs', params) }}{% endfor %}</tr></thead>
+    <tbody>
+    {% for j in data.rows %}<tr data-row tabindex="-1" data-href="/jobs/{{ j.id }}"><td class="cell-primary"><a href="/jobs/{{ j.id }}">{{ j.title }}</a><span class="cell-sub">{{ j.location or '' }} {{ j.remote or '' }}</span></td>
+      <td data-label="Company"><a href="/companies/{{ j.company_id }}">{{ j.company }}</a></td><td data-label="Status">{{ badge(j.status) }}</td><td data-label="Fit">{{ fit(j.fit_score) }}</td><td class="num" data-label="People you know">{% if j.contacts %}<a href="{{ qurl('/contacts', {}, company=j.company_id) }}" title="People you know at {{ j.company }}">{{ j.contacts }}</a>{% else %}<span class="muted">0</span>{% endif %}</td><td class="num" data-label="Deadline">{% if j.dl %}<span class="kcard-date" data-tone="{{ j.dl.tone }}">{{ j.deadline }} <span class="muted">{{ j.dl.text }}</span></span>{% endif %}</td><td class="num" data-label="Updated">{{ j.updated_at|ago }}</td></tr>
+    {% else %}<tr class="dt-empty"><td colspan="7" class="muted">No jobs match.</td></tr>{% endfor %}
+    </tbody></table></div>
+  {{ pager(f, '/jobs', data.total, data.pages) }}
+{% endif %}
+</div>
+{% endblock %}
+{% endblock %}

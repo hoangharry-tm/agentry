@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% from "_macros.html" import live, badge, delta, dot, banner, empty, icon with context %}
+{#- top level (not inside block main) so the nested {% block live %} can see these when rendered alone -#}
+{% set tot = thr.totals %}
+{% set n_problem = lanes|selectattr("state", "equalto", "problem")|list|length %}
+{% block title %}Ops{% endblock %}
+{% block main %}
+<header class="page-head">
+  <div class="page-title">
+    <h1>Ops</h1>
+    <p class="page-sub">{{ tot.running }} running · {{ tot.blocked }} blocked · {{ tot.done_7d.current }} done this week{% if tot.failed_runs_7d.current %} · {{ tot.failed_runs_7d.current }} failed runs{% endif %}</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn tertiary" href="/health">Health</a>
+    <span class="ops-gov">Quota governor {% if governor.known %}<b class="num">L{{ governor.level }}</b>{% if governor.pinned is not none %} <span class="muted">pinned {{ governor.pinned }}</span>{% endif %}{% else %}<b>unknown</b>{% endif %}</span>
+  </div>
+</header>
+{% if not kanban_ok %}<p class="flash err" role="alert">Kanban snapshot not available; showing careerdb and cron data only.</p>{% endif %}
+{% block live %}
+<div id="live" class="sections" {{ live(["kanban", "activity"]) }}>
+
+  {% if failing_crons %}
+  <section class="ov-sec section ops-alert" aria-labelledby="h-fail">
+    <div class="section-head"><h2 id="h-fail">Failing crons</h2><span class="section-meta">{{ failing_crons|length }}</span></div>
+    <ul class="rows" role="list">
+      {% for j in failing_crons %}
+      <li class="rows-item"><a class="rows-link" href="#lane-{{ j.lane_key }}">
+        <span class="rows-main">{{ dot("negative") }} <b>{{ j.name }}</b> <span class="muted">{{ j.lane }} · {{ j.schedule_display }}</span>{% if j.last_error %}<span class="rows-note">{{ j.last_error[:160] }}</span>{% endif %}</span>
+        <span class="rows-end"><span class="rows-meta">{{ j.last_status or "error" }}{% if j.failure_streak %} · {{ j.failure_streak }} in a row{% endif %}</span></span>
+      </a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {#- Summary: one row per lane -#}
+  <section class="ov-sec section" aria-labelledby="h-sum">
+    <div class="section-head"><h2 id="h-sum">Lanes this week</h2></div>
+    <div class="dt-wrap">
+      <table class="dt table-stack">
+        <caption class="sr-only">Per-lane card counts and 7-day throughput</caption>
+        <thead><tr><th scope="col">Lane</th><th scope="col" class="num-r">Running</th><th scope="col" class="num-r">Blocked</th><th scope="col" class="num-r">Queued</th><th scope="col" class="num-r">Done 7 d</th><th scope="col" class="num-r">Failed runs 7 d</th><th scope="col" class="num-r">DB writes 7 d</th></tr></thead>
+        <tbody>
+        {% for ld in lanes %}{% set t = ld.th %}
+        <tr data-row data-href="#lane-{{ ld.lane.key }}" tabindex="0">
+          <td class="cell-primary" data-label="Lane"><a href="#lane-{{ ld.lane.key }}">{{ ld.lane.label }}</a>{% if ld.state == "problem" %} {{ badge("needs attention", "warning") }}{% elif ld.state == "idle" %} <span class="muted small">idle</span>{% endif %}</td>
+          <td class="num-r" data-label="Running">{{ t.running }}</td>
+          <td class="num-r{{ ' ops-warn' if t.blocked }}" data-label="Blocked">{{ t.blocked }}</td>
+          <td class="num-r" data-label="Queued">{{ t.queued }}</td>
+          <td class="num-r" data-label="Done 7 d">{{ t.done_7d.current }} {{ delta(t.done_7d, "up", "", False) }}</td>
+          <td class="num-r{{ ' ops-bad' if t.failed_runs_7d.current }}" data-label="Failed runs 7 d">{{ t.failed_runs_7d.current }}{% if t.failed_runs_7d.current or t.failed_runs_7d.previous %} {{ delta(t.failed_runs_7d, "down", "", False) }}{% endif %}</td>
+          <td class="num-r" data-label="DB writes 7 d">{{ t.db_events.current }} {{ delta(t.db_events, None, "", False) }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if thr.actors %}
+    <p class="ops-actors"><span class="muted">Careerdb writes by actor, 7 d:</span>
+      {% for a in thr.actors[:6] %}<span class="ops-actor"><span class="rk-actor">{{ a.actor }}</span> <b class="num">{{ a.current }}</b> {{ delta(a, None, "", False) }}</span>{% endfor %}</p>
+    {% endif %}
+  </section>
+
+  {% for ld in lanes %}
+  {% set li = ld.intel %}
+  <details class="lane lane-{{ ld.state }}" id="lane-{{ ld.lane.key }}"{% if ld.state == "problem" %} open{% endif %}>
+    <summary class="lane-sum">
+      <h2 class="lane-title">{{ ld.lane.label }} <span class="muted small">{{ ld.lane.profile }}</span></h2>
+      <span class="lane-counts">
+        {% for k, n in ld.counts.items() if n or k != "todo" %}<span class="lane-count{{ ' is-bad' if k == 'blocked' and n }}" data-k="{{ k }}"><b class="num">{{ n }}</b> {{ k }}</span>{% endfor %}
+        {% if ld.failing_cron %}<span class="lane-count is-bad"><b class="num">{{ ld.failing_cron|length }}</b> cron failing</span>{% endif %}
+      </span>
+      {% if ld.state == "idle" %}<span class="lane-idle-note muted">idle</span>{% elif ld.state == "active" %}<span class="lane-idle-note muted">no problems</span>{% endif %}
+    </summary>
+    <div class="lane-body">
+      {% if ld.watch %}
+      <ul class="rows lane-stuck" role="list" aria-label="Needs a look">
+        {% for x in ld.watch %}
+        <li class="rows-item"><a class="rows-link" href="{{ qurl('/ops', {}, task=x.id) }}#drawer">
+          <span class="rows-main">{{ badge(x.kind|replace("_"," "), "negative" if x.kind in ("blocked","failed_run") else "warning") }} <b>{{ x.title }}</b><span class="rows-note">{{ x.reason[:160] }}</span></span>
+          <span class="rows-end"><span class="rows-meta num">{% if x.age_hours is none %}—{% elif x.age_hours >= 48 %}{{ (x.age_hours / 24)|round|int }}d{% elif x.age_hours >= 1 %}{{ x.age_hours|round|int }}h{% else %}&lt;1h{% endif %}</span></span>
+        </a></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+
+      <div class="lanecols">
+        {% for k, tasks in ld.groups.items() if tasks %}
+        <div class="col"><h3 class="eyebrow">{{ "queued" if k == "todo" else k }} <span class="count">{{ tasks|length }}</span></h3>
+          {% for t in tasks %}
+          <a class="kcard {{ 'blocked' if k == 'blocked' }}" href="{{ qurl('/ops', {}, task=t.id) }}#drawer">
+            <b>{{ t.title }}</b>
+            <span class="small muted">{% if k == "running" and t.running_for %}running <span class="num">{{ t.running_for }}</span>{% elif k == "blocked" and t.blocked_for %}blocked <span class="num">{{ t.blocked_for }}</span>{% elif k == "done" %}done {{ t.done_at|ago }}{% else %}created {{ t.age|ago }}{% endif %}{% if t.run and k != "running" %} · run {{ t.run.status }}{% endif %}</span>
+            {% if k == 'blocked' and t.block_reason %}<span class="small kcard-reason">{{ t.block_reason[:160] }}</span>{% endif %}
+            {% if t.last_comment and k != "done" %}<span class="small quote">{{ t.last_comment.author }}: {{ t.last_comment.body }}</span>{% endif %}
+          </a>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="ov-calm">No cards on this lane right now.</p>
+        {% endfor %}
+      </div>
+
+      <div class="ops-sub">
+        <details class="ops-fold">
+          <summary>Recent careerdb writes <span class="num ops-fold-n">{{ ld.events|length }}</span></summary>
+          {% for e in ld.events %}<p class="small ops-write"><span class="muted num">{{ e.at|ago }}</span> {% if e.href %}<a href="{{ e.href }}">{% endif %}{% for t, strong in e.segments %}{% if strong %}<strong>{{ t }}</strong>{% else %}{{ t }}{% endif %}{% endfor %}{% if e.href %}</a>{% endif %}</p>{% else %}<p class="muted small">None.</p>{% endfor %}
+        </details>
+        <details class="ops-fold"{% if ld.failing_cron %} open{% endif %}>
+          <summary>Cron jobs <span class="num ops-fold-n">{{ ld.cron|length }}</span>{% if ld.failing_cron %} <span class="ops-bad small">{{ ld.failing_cron|length }} failing</span>{% endif %}</summary>
+          {% for j in ld.cron %}<p class="small{{ ' ops-bad' if j.failing }}"><b>{{ j.name }}</b> <span class="muted">{{ j.schedule_display }}</span><br>{% if j.paused_at or not j.enabled %}paused{% else %}last {{ j.last_run_at|ago }} ({{ j.last_status or '—' }}) · next {{ j.next_run_at|ago }}{% endif %}{% if j.last_error %}<br>{{ j.last_error[:160] }}{% endif %}</p>{% else %}<p class="muted small">None.</p>{% endfor %}
+        </details>
+        <div class="lane-discord">{% for ch in ld.lane.channels %}<a class="btn tertiary" href="{{ ch.url }}" rel="noreferrer noopener" target="_blank">{{ ch.name }} <span aria-hidden="true">↗</span></a>{% endfor %}</div>
+      </div>
+    </div>
+  </details>
+  {% endfor %}
+</div>
+{% endblock %}
+<aside id="drawer" class="drawer {{ 'open' if task }}" aria-label="Task detail">
+  {% if task %}{% include "partials/task_drawer.html" %}{% endif %}
+</aside>
+{% endblock %}

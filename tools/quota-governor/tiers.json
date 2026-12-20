@@ -1,6 +1,6 @@
 {
   "_doc": "Quota governor policy. Level 0 = everything on ChatGPT Plus. Level 1 = L3 worker routes fast/standard shed to OpenRouter. Level 2 = L2 managers' own model and every worker route shed too. L0/L1 execs stay on Plus until it is exhausted, then fallback_providers takes over. model.base_url must move with model.provider (Hermes does not re-resolve it; a stale codex URL with an OpenRouter key = 401 api_key_not_supported). Auxiliary side tasks (aux_tasks) are owned too: a tier layer may carry an aux entry [provider, model], expanded to auxiliary.<task>.provider/model. Only provider+model are set, never auxiliary.<task>.base_url (a base_url overrides the provider, so it would pin the codex endpoint after shedding; docs: Auxiliary Models, universal config pattern). aux sheds at level 1 with the fast route. These keys must not also appear in profiles/*/config.sets. Worker routes are advanced-delegation model_map options: [provider, model, reasoning_effort]; shed levels override individual routes.",
-  "notify": "discord:REPLACE_WITH_SYSTEM_CHANNEL_ID",
+  "notify": "discord:3000000000000000009",
   "thresholds": {
     "1": {"session": 70, "weekly": 60},
     "2": {"session": 85, "weekly": 80}
@@ -50,11 +50,11 @@
   },
   "profiles": {
     "default": "exec",
-    "team-exec": "exec",
-    "team-apps": "writer",
-    "team-network": "writer",
-    "team-portfolio": "writer",
-    "team-scout": "manager",
-    "team-interview": "writer"
+    "career-exec": "exec",
+    "career-apps": "writer",
+    "career-network": "writer",
+    "career-portfolio": "writer",
+    "career-scout": "manager",
+    "career-interview": "writer"
   }
 }

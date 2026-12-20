@@ -1,0 +1,10 @@
+[Unit]
+Description=Hermes quota governor (shed lower tiers to OpenRouter as ChatGPT Plus quota runs low)
+
+[Service]
+Type=oneshot
+Environment=PATH=/home/hermes/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/python3 /home/hermes/.hermes/company/quota-governor/governor.py
+TimeoutStartSec=600
+NoNewPrivileges=yes
+UMask=0077

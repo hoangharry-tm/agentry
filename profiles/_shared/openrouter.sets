@@ -1,0 +1,4 @@
+# Applied to a profile only when OPENROUTER_API_KEY is present in its .env.
+# Model/delegation provider+model are owned by tools/quota-governor (tiers.json), not set here.
+provider_routing.data_collection = deny
+fallback_providers = [{"provider": "openrouter", "model": "openai/gpt-6.1-terra"}]

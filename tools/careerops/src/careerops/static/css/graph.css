@@ -1,0 +1,187 @@
+/* graph.css — connection graph (server-rendered ego SVG; see viz.ego_svg). Tokens only, both themes. */
+.graph-ego-wrap { position: relative; }
+.graph-ego { display: block; width: 100%; height: auto; max-height: 70vh; }
+
+/* edges: kind -> colour (--viz-*) + dash + width, so kinds survive deuteranopia / protanopia. Never signal hues.
+   The same three component-local props drive the ego svg, the live svg and the legend swatches. */
+.g-edge, .graph-ico-edge { --c-edge-color: var(--border-default); --c-edge-dash: var(--viz-dash-solid); --c-edge-w: var(--viz-w-mid); --c-edge-s: 1; }
+.g-kind-introduced_by, .g-kind-referred_by, .e-intro { --c-edge-color: var(--viz-1); --c-edge-dash: var(--viz-dash-solid); --c-edge-w: var(--viz-w-bold); }
+.g-kind-reports_to, .e-reports { --c-edge-color: var(--viz-2); --c-edge-dash: var(--viz-dash-long); --c-edge-w: var(--viz-w-bold); }
+.g-kind-interacted, .e-touch { --c-edge-color: var(--viz-3); --c-edge-dash: var(--viz-dash-solid); --c-edge-w: var(--viz-w-mid); }
+.g-kind-works_at, .g-kind-posted_by, .g-kind-job_contact, .g-kind-discussed, .g-kind-same_school, .e-works { --c-edge-color: var(--viz-4); --c-edge-dash: var(--viz-dash-dot); --c-edge-w: var(--viz-w-thin); }
+.g-kind-knows, .g-kind-former_colleague, .g-kind-classmate, .e-other { --c-edge-color: var(--viz-5); --c-edge-dash: var(--viz-dash-short); --c-edge-w: var(--viz-w-bold); }
+.g-str-1 { --c-edge-s: .75; }
+.g-str-3 { --c-edge-s: 1.25; }
+.g-edge { stroke: var(--c-edge-color); stroke-dasharray: var(--c-edge-dash); stroke-width: calc(var(--c-edge-w) * var(--c-edge-s)); fill: none; }
+.g-edge.g-inferred { opacity: var(--op-muted); }
+
+/* nodes */
+.graph-ego .g-node { cursor: pointer; outline: none; }
+.graph-ego .g-shape { fill: var(--surface-2); stroke: var(--border-default); stroke-width: 1.5; }
+.graph-ego .g-hit { fill: transparent; stroke: none; }
+.graph-ego .g-company .g-shape { fill: var(--surface-3); stroke: var(--border-strong); }
+.graph-ego .g-job .g-shape { fill: var(--surface-1); stroke: var(--text-secondary); }
+.graph-ego .g-me .g-shape { fill: var(--surface-0); stroke: var(--text-primary); stroke-width: 2; }
+.graph-ego .g-hop2 { opacity: var(--op-muted); }
+.graph-ego .g-label { fill: var(--text-secondary); font-size: var(--fs-micro); font-family: inherit; pointer-events: none; paint-order: stroke; stroke: var(--surface-1); stroke-width: var(--space-1); stroke-linejoin: round; }
+.graph-ego .g-focus .g-label { fill: var(--text-primary); font-weight: var(--fw-semibold); font-size: var(--fs-meta); }
+
+/* warmth / stage tones (contacts) */
+.graph-ego .g-warm-warm .g-shape { fill: var(--info-bg); stroke: var(--info-border); }
+.graph-ego .g-warm-hot .g-shape { fill: var(--warning-bg); stroke: var(--warning-border); }
+.graph-ego .g-stage-referral_asked .g-shape, .graph-ego .g-stage-referred .g-shape { fill: var(--positive-bg); stroke: var(--positive-border); }
+.graph-ego .g-stage-dormant { opacity: var(--op-disabled); }
+.graph-ego .g-job.g-stage-offer .g-shape { fill: var(--positive-bg); stroke: var(--positive-border); }
+.graph-ego .g-job.g-stage-rejected .g-shape, .graph-ego .g-job.g-stage-skipped .g-shape, .graph-ego .g-job.g-stage-closed .g-shape { opacity: var(--op-disabled); }
+
+/* next action due: dashed ring on the shape */
+.graph-ego .g-due .g-shape { stroke-dasharray: 2 2; }
+
+/* interaction: amber is reserved for focus / selection */
+.graph-ego .g-focus .g-shape { stroke: var(--accent); stroke-width: 2.5; }
+.graph-ego .g-node:hover .g-shape, .graph-ego .g-node:focus-visible .g-shape, .graph-ego .g-node[aria-current="true"] .g-shape,
+.graph-ego .g-node.is-selected .g-shape { stroke: var(--accent); stroke-width: 2.5; }
+.graph-ego .g-node:hover .g-label { fill: var(--text-primary); }
+.graph-ego .g-node.is-dim, .graph-ego .g-edge.is-dim { opacity: var(--op-faint); }
+.graph-ego .g-edge.is-path { stroke: var(--accent); stroke-dasharray: none; opacity: 1; }
+
+/* accessible list: visually hidden until something inside has keyboard focus */
+.graph-ego-wrap .g-list { position: absolute; width: 1px; height: 1px; margin: calc(-1 * var(--bw-1)); padding: 0; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap; list-style: none; }
+.graph-ego-wrap .g-list:focus-within { position: static; width: auto; height: auto; margin: var(--space-3) 0 0;
+  overflow: visible; clip-path: none; white-space: normal; padding: 0; color: var(--text-secondary); font-size: var(--fs-meta); }
+.graph-ego-wrap .g-list li { padding: var(--nudge) 0; }
+
+.graph-ego-panel .graph-note, .graph-ego-panel .graph-open { margin: var(--space-2) 0 0; font-size: var(--fs-meta); color: var(--text-tertiary); }
+.graph-ego-panel .graph-open a { color: var(--accent-text); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .graph-ego .g-shape, .graph-ego .g-label { transition: stroke var(--dur-1), fill var(--dur-1), opacity var(--dur-2); }
+}
+
+/* ================= /graph page (co-graph) ================= */
+.graph-page { display: grid; grid-template-columns: 15rem minmax(0, 1fr); grid-template-areas: "rail main" "list list"; gap: var(--gap-section); align-items: start; }
+.graph-rail { grid-area: rail; display: flex; flex-direction: column; gap: var(--gap-group); }
+.graph-main { grid-area: main; display: block; min-width: 0; }
+.graph-list { grid-area: list; min-width: 0; }
+.graph-filters { flex-direction: column; align-items: stretch; flex-wrap: nowrap; }
+.graph-filters .field--inline { width: 100%; }
+.graph-filters .field--inline :is(select, input) { flex: 1 1 auto; width: 100%; max-width: none; }
+.graph-types { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.graph-types legend { padding: 0; margin-bottom: var(--space-2); color: var(--text-tertiary); font-size: var(--fs-meta); }
+.graph-filter-actions { display: flex; gap: var(--space-2); }
+.graph-legend { display: flex; flex-direction: column; gap: var(--gap-item); margin: 0; color: var(--text-secondary); font-size: var(--fs-meta); }
+.graph-legend span { display: flex; align-items: center; gap: var(--gap-item); }
+.graph-ico { flex: none; width: var(--space-4); height: var(--space-4); fill: var(--surface-2); stroke: var(--text-secondary); stroke-width: var(--viz-w-mid); }
+.graph-ico-edge { width: var(--space-5); fill: none; stroke: var(--c-edge-color); stroke-dasharray: var(--c-edge-dash); stroke-width: var(--c-edge-w); }
+.graph-ico-inferred { width: var(--space-5); fill: none; stroke: var(--viz-3); stroke-width: var(--viz-w-mid); opacity: var(--op-muted); }
+
+/* progressive enhancement: without JS (no .is-ready) only the list shows */
+.graph-main { display: none; }
+.graph-page.is-ready .graph-main { display: block; }
+.graph-page.is-ready[data-view="graph"] .graph-list { display: none; }
+.graph-page.is-ready[data-view="list"] .graph-body { display: none; }
+.graph-page.is-ready[data-view="list"] .graph-zoom { display: none; }
+.graph-page:not(.is-ready) { grid-template-areas: "rail list"; }
+.graph-page:not(.is-ready) .graph-list { grid-area: list; }
+.graph-page.is-ready[data-view="list"] { grid-template-areas: "rail main" "rail list"; }
+.graph-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-bottom: var(--space-2); }
+.graph-status { margin: 0; color: var(--text-tertiary); font-size: var(--fs-meta); flex: 1 1 auto; min-width: 0; }
+.graph-body { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: var(--space-3); align-items: stretch; }
+.graph-stage { position: relative; min-height: 28rem; height: calc(100vh - 14rem); max-height: 52rem; background: var(--surface-1); border: var(--line); border-radius: var(--radius-md); overflow: hidden; outline: none; }
+.graph-stage:focus-visible { outline: var(--bw-2) solid var(--focus-ring); outline-offset: 2px; }
+.graph-stage:focus:not(:focus-visible), .graph-stage svg.graph-live:focus:not(:focus-visible) { outline: none; } /* a mouse click never leaves a focus ring on the stage or its svg; keyboard focus still gets it */
+.graph-stage svg.graph-live { display: block; width: 100%; height: 100%; max-height: none; cursor: grab; touch-action: none; user-select: none; }
+.graph-stage.is-panning svg.graph-live { cursor: grabbing; }
+.graph-empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: var(--space-5); color: var(--text-tertiary); pointer-events: none; }
+.graph-inspector { background: var(--surface-1); border: var(--line); border-radius: var(--radius-md); padding: var(--pad-panel); overflow: auto; max-height: 52rem; font-size: var(--fs-meta); }
+.graph-hint { margin: 0; color: var(--text-tertiary); line-height: 1.5; }
+.graph-hint kbd, .graph-inspector kbd { font-size: var(--fs-micro); }
+.graph-note { margin: 0 0 var(--space-2); font-size: var(--fs-meta); color: var(--text-tertiary); }
+
+/* live svg: reuses the ego tones; labels, hover neighbourhood, selection, edge labels */
+.graph-live .g-edge { transition: none; }
+.graph-live .g-node { cursor: pointer; outline: none; }
+.graph-live .g-node:focus-visible .g-hit { stroke: var(--focus-ring); stroke-width: var(--bw-2); stroke-dasharray: var(--viz-dash-short); }
+.graph-live .g-elabel { fill: var(--text-secondary); font-size: calc(var(--fs-micro) / var(--gk, 1)); text-anchor: middle; pointer-events: none; display: none; paint-order: stroke; stroke: var(--surface-1); stroke-width: calc(var(--space-1) / var(--gk, 1)); }
+.graph-live .g-edge-wrap.is-hot .g-elabel, .graph-live .g-edge-wrap:hover .g-elabel { display: block; }
+.graph-live .g-edge-wrap.is-hover .g-edge { opacity: 1; }
+.graph-live .g-edge-wrap.is-hot .g-edge { stroke: var(--text-primary); opacity: 1; }
+.graph-live .g-edge-hit { stroke: transparent; stroke-width: var(--space-3); stroke-dasharray: none; fill: none; }
+.graph-live .g-me .g-shape { fill: none; }
+.graph-live .g-me .g-core { fill: var(--text-primary); stroke: none; }
+.graph-live .g-node.is-dim, .graph-live .g-edge-wrap.is-dim { opacity: var(--op-faint); }
+.graph-live .g-edge-wrap.is-path .g-edge { stroke: var(--accent); stroke-dasharray: none; opacity: 1; stroke-width: calc(var(--viz-w-bold) * 1.5); }
+.graph-live .g-node.is-path .g-shape { stroke: var(--accent); stroke-width: 2.5; }
+.graph-live .g-pathonly { opacity: var(--op-muted); }
+/* --gk = current zoom (set by co-graph): labels keep a constant on-screen size at any zoom / phone fit. */
+.graph-live .g-label { font-size: calc(var(--fs-micro) / var(--gk, 1)); paint-order: stroke; stroke: var(--surface-1); stroke-width: calc(var(--space-1) / var(--gk, 1)); stroke-linejoin: round; }
+.graph-live .g-focus .g-label { font-size: calc(var(--fs-meta) / var(--gk, 1)); }
+
+/* inspector */
+.gi-head { display: flex; flex-direction: column; gap: var(--nudge); margin-bottom: var(--space-3); }
+.gi-type { color: var(--text-tertiary); font-size: var(--fs-micro); text-transform: uppercase; letter-spacing: var(--ls-label); }
+.gi-title { margin: 0; font-size: var(--fs-title); font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
+.gi-sub { color: var(--text-secondary); }
+.gi-facts { display: grid; grid-template-columns: auto 1fr; gap: var(--nudge) var(--space-3); margin: 0 0 var(--space-3); }
+.gi-facts dt { color: var(--text-tertiary); }
+.gi-facts dd { margin: 0; }
+.gi-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4); }
+.gi-h { margin: var(--space-3) 0 var(--space-1); font-size: var(--fs-micro); text-transform: uppercase; letter-spacing: var(--ls-label); color: var(--text-secondary); font-weight: var(--fw-semibold); }
+.gi-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--nudge); }
+.gi-link { appearance: none; background: none; border: 0; padding: var(--space-1) var(--space-2); margin: 0 calc(-1 * var(--space-2)); text-align: left; font: inherit; color: var(--text-primary); border-radius: var(--radius-sm); cursor: pointer; width: calc(100% + 2 * var(--space-2)); }
+.gi-link:hover { background: var(--surface-2); }
+.gi-link small { color: var(--text-tertiary); }
+.gi-paths { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.gi-path { width: 100%; text-align: left; background: var(--surface-0); border: var(--line); border-radius: var(--radius-sm); padding: var(--space-1) var(--space-2); font: inherit; color: var(--text-primary); cursor: pointer; }
+.gi-path[aria-pressed="true"] { border-color: var(--accent); }
+.gi-path .gi-score { color: var(--text-tertiary); font-size: var(--fs-micro); display: block; }
+
+@media (width < 1280px) {
+  .graph-page { grid-template-columns: minmax(0, 1fr); grid-template-areas: "rail" "main" "list"; }
+  .graph-page:not(.is-ready) { grid-template-areas: "rail" "list"; }
+  .graph-page.is-ready[data-view="list"] { grid-template-areas: "rail" "main" "list"; }
+  .graph-filters { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .graph-filters .field--inline { width: auto; }
+  .graph-types { flex-direction: row; flex-wrap: wrap; }
+  .graph-legend { flex-direction: row; flex-wrap: wrap; gap: var(--space-3); }
+  .graph-body { grid-template-columns: minmax(0, 1fr); }
+  .graph-stage { height: 60vh; min-height: 20rem; }
+  .graph-inspector { max-height: none; }
+}
+@media (width < 640px) {
+  .graph-filters .field--inline { width: 100%; }
+}
+.graph-live.is-dense .g-node:not(.g-focus):not(.g-hop1):not(.is-selected):not(.is-nb):not(.is-path):not(:hover) .g-label { display: none; }
+.graph-live .g-hop3 .g-label { display: block; }
+@media (width < 640px) { .graph-legend { display: none; } .graph-tools { position: sticky; top: 0; } }
+.graph-table .linkbtn { appearance: none; background: none; border: 0; padding: 0; color: var(--accent-text); cursor: pointer; font: inherit; }
+.graph-table td.num { text-align: right; }
+
+.graph-details > summary { display: none; list-style: none; cursor: pointer; min-height: var(--touch-min); align-items: center; font-weight: var(--fw-medium); }
+.graph-details > summary::-webkit-details-marker { display: none; }
+.gi-close { display: none; float: right; }
+@media (width < 640px) {
+  .graph-details > summary { display: flex; }
+  .graph-details[open] > summary { margin-bottom: var(--space-2); }
+  .graph-inspector { position: fixed; left: 0; right: 0; bottom: calc(var(--tabbar-h) + var(--safe-b)); z-index: var(--z-drawer); max-height: 38vh; border-radius: var(--radius-md) var(--radius-md) 0 0; box-shadow: var(--shadow-sheet); }
+  .graph-inspector:not([data-open]) { display: none; }
+  .gi-close { display: inline-flex; }
+  .graph-stage { height: calc(100dvh - 15rem); min-height: 24rem; max-height: none; }
+}
+
+/* phone: always use the sparse label rule (focus, hop 1, selection, path) so constant-size labels never pile up */
+@media (width < 640px) {
+  .graph-live .g-node:not(.g-focus):not(.g-hop1):not(.is-selected):not(.is-nb):not(.is-path) .g-label { display: none; }
+}
+
+/* Graph / List toggle (buttons, driven by co-graph.js): same look as the .seg view switch */
+.graph-seg { display: inline-flex; gap: var(--nudge); padding: var(--nudge); background: var(--surface-2); border: var(--line); border-radius: var(--radius-md); }
+.graph-seg-btn { appearance: none; border: 0; background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--fs-ui); padding: 0 var(--space-3); min-height: calc(var(--ctrl-h-sm) - var(--space-1)); border-radius: var(--radius-sm); cursor: pointer; }
+.graph-seg-btn:hover { color: var(--text-primary); }
+.graph-seg-btn[aria-pressed="true"] { background: var(--surface-1); color: var(--text-primary); font-weight: var(--fw-medium); box-shadow: var(--shadow-1); }
+.graph-seg-btn:focus-visible { outline: var(--bw-2) solid var(--focus-ring); outline-offset: var(--bw-1); }
+@media (width < 640px) { .graph-seg-btn { min-height: var(--touch-min); } }
+
+/* a label that would overlap a higher-priority one or leave the stage (co-graph declutter) */
+.graph-live .g-label.is-clipped, .graph-live .g-elabel.is-clipped { visibility: hidden; }

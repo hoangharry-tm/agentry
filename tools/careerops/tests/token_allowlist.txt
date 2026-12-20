@@ -1,0 +1,1 @@
+# Known token debt (file|category|detail). May only shrink. See tests/test_tokens.py.

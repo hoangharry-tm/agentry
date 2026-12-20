@@ -1,0 +1,30 @@
+{
+  "_comment": "Allowlists for mailbox_ingest.py. Domains match exactly or as a parent of the sender/DKIM domain. Edit here (repo), then redeploy. Add company domains as the operator's applications need them.",
+  "linkedin_domains": ["linkedin.com"],
+  "verification_sender_domains": [
+    "myworkday.com", "myworkdayjobs.com", "workday.com",
+    "greenhouse.io", "greenhouse-mail.io",
+    "lever.co", "hire.lever.co",
+    "ashbyhq.com",
+    "icims.com",
+    "smartrecruiters.com",
+    "successfactors.com", "successfactors.eu", "sapsf.com", "sapsf.eu",
+    "taleo.net", "oraclecloud.com",
+    "jobvite.com", "workable.com", "bamboohr.com", "breezy.hr", "recruitee.com",
+    "dayforcehcm.com", "ultipro.com", "adp.com", "paylocity.com", "applytojob.com"
+  ],
+  "scope": {
+    "title_must_match_level": ["intern", "internship", "co-op", "coop", "co op"],
+    "title_must_match_domain": ["software", "developer", "swe", "sde", "web", "frontend", "front-end", "front end",
+      "backend", "back-end", "back end", "full-stack", "fullstack", "full stack", "ai", "artificial intelligence",
+      "machine learning", "ml", "data", "python", "java", "react", "platform", "devops", "cloud", "mobile",
+      "ios", "android", "nlp", "llm", "computer vision", "analytics", "programmer", "engineering"],
+    "title_exclude": ["mechanical", "civil", "electrical", "chemical", "biomedical", "marketing", "sales",
+      "accounting", "human resources", "finance", "data entry", "nurse", "construction", "hardware"],
+    "location_must_match": ["canada", "ontario", "british columbia", "alberta", "quebec", "québec", "manitoba",
+      "saskatchewan", "nova scotia", "new brunswick", "newfoundland", "prince edward island",
+      "toronto", "ottawa", "kingston", "waterloo", "mississauga", "vancouver", "victoria, bc", "calgary",
+      "edmonton", "montreal", "montréal", "halifax", "winnipeg", "kitchener", "london, on", "hamilton",
+      ", on", ", bc", ", ab", ", qc", ", ns", ", nb", ", mb", ", sk", ", nl", ", pe"]
+  }
+}

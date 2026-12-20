@@ -153,6 +153,6 @@ def test_burn_never_lowers_threshold_level():
 
 
 def test_scout_is_manager_tier_and_governor_leaves_agent_effort():
-    assert POLICY["profiles"]["team-scout"] == "manager"
+    assert POLICY["profiles"]["career-scout"] == "manager"
     keys = governor.desired(POLICY, "manager", 2).keys()
     assert not any(k.startswith("agent.") for k in keys)

@@ -1,0 +1,167 @@
+/* Career Ops filter engine + bulk selection (wave 8, owner W2): multiselect, operator controls, chips, saved views, bulk bar.
+   Tokens only (T2); component-local tokens (T3) below. Markup: _macros.html "FILTER ENGINE + BULK" section. */
+:root {
+  --c-ms-w: 17rem;          /* multiselect panel width */
+  --c-ms-list-h: 16rem;     /* options list scrolls past this */
+  --c-chip-v-max: 16rem;    /* a chip's value text truncates here */
+  --c-bulk-col-w: 2.75rem;  /* checkbox column */
+  --c-f-selected: linear-gradient(var(--state-selected), var(--state-selected));   /* own copies: components.css line 3 holds a stray `*` + `/`
+                                                                                      that closes its header comment early and drops its :root block */
+  --c-f-bar: inset var(--bw-2) 0 0 var(--accent);
+}
+
+/* ---- multiselect: one bordered control like .field--inline; the panel is a native popover (.pop in pages.css anchors it) ---- */
+.ms-field { position: relative; display: inline-flex; min-width: 0; max-width: 100%; min-height: var(--ctrl-h); border: var(--bw-1) solid var(--border-default); border-radius: var(--radius-md); background: var(--surface-1); transition: border-color var(--dur-1) var(--ease-out); }
+.ms-field:hover { border-color: var(--border-strong); }
+.ms-field:has(.ms-trigger:focus-visible) { outline: var(--bw-2) solid var(--focus-ring); outline-offset: var(--ring-offset); border-color: var(--focus-ring); }
+co-multiselect { display: inline-flex; min-width: 0; max-width: 100%; }
+.ms-trigger { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; max-width: 100%; min-height: calc(var(--ctrl-h) - 2 * var(--bw-1)); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--text-primary); font: inherit; font-size: var(--fs-ui); line-height: var(--lh-snug); cursor: pointer; }
+.ms-trigger:focus-visible { outline: none; }
+.ms-trigger .field-label { flex: none; color: var(--text-tertiary); font-size: var(--fs-meta); font-weight: var(--fw-regular); white-space: nowrap; }
+.ms-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ms-trigger::after { content: ""; flex: none; width: var(--space-2); height: var(--space-2); border-right: var(--bw-2) solid var(--text-secondary); border-bottom: var(--bw-2) solid var(--text-secondary); transform: rotate(45deg) translate(calc(-1 * var(--nudge)), calc(-1 * var(--nudge))); }
+.ms-field:has(.ms-panel:popover-open) { border-color: var(--border-strong); }
+
+.ms-panel { background: var(--surface-3); width: min(var(--c-ms-w), calc(100vw - 2 * var(--space-4))); padding: var(--space-2); }
+.ms-panel:popover-open { display: flex; flex-direction: column; gap: var(--space-2); }
+.ms-panel :is(input[type="search"], select) { border-color: var(--border-strong); }   /* controls on a float surface (wave A note) */
+.ms-head { display: flex; flex-direction: column; gap: var(--space-2); }
+.ms-list { list-style: none; margin: 0; padding: 0; max-height: var(--c-ms-list-h); overflow-y: auto; overscroll-behavior: contain; }
+.ms-opt { display: flex; align-items: center; gap: var(--space-2); min-height: var(--ctrl-h-sm); padding: 0 var(--space-2); border-radius: var(--radius-sm); font-size: var(--fs-ui); cursor: pointer; }
+.ms-opt:hover { background-image: var(--c-hover); }
+.ms-opt:has(input:focus-visible) { outline: var(--bw-2) solid var(--focus-ring); outline-offset: calc(-1 * var(--bw-2)); }
+.ms-opt:has(input:checked) .ms-opt-label { font-weight: var(--fw-semibold); }
+.ms-opt input { flex: none; width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--action-bg); cursor: pointer; }
+.ms-opt-label { min-width: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ms-n { flex: none; margin-left: auto; color: var(--text-tertiary); font-size: var(--fs-meta); }
+.ms-n.is-zero { opacity: var(--op-muted); }
+.ms-none { margin: 0; padding: var(--space-2); color: var(--text-tertiary); font-size: var(--fs-meta); }
+.ms-foot { display: flex; justify-content: space-between; gap: var(--space-2); }
+@media (width < 640px) {
+  .ms-panel { position: fixed; inset: auto 0 calc(var(--tabbar-h) + var(--safe-b)) 0; width: 100%; max-height: 70dvh; margin: 0; border-radius: var(--radius-md) var(--radius-md) 0 0; }
+  .ms-field, co-multiselect, .ms-trigger { width: 100%; }
+  .ms-opt { min-height: var(--touch-min); }
+}
+
+/* ---- operator + value controls inside .field--inline ---- */
+.op-select { color: var(--text-secondary); }
+.field--inline .op-select { max-width: 11rem; padding-left: 0; }
+.cond .cond-to { display: none; }
+.cond[data-op="between"] .cond-to { display: block; }
+.cond:is([data-op="overdue"], [data-op="empty"], [data-op="not_empty"]) :is(.cond-val, .cond-to) { display: none; }
+.cond--text .cond-val { min-width: 9rem; }
+.field--inline .cond-to { width: 5.5rem; }
+.field--inline.cond .cond-to[type="date"] { width: 9.5rem; }
+
+/* ---- chips + saved views ---- */
+.view-bar { display: flex; flex-direction: column; gap: var(--gap-item); margin-bottom: var(--gap-group); min-width: 0; }
+.view-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-height: var(--ctrl-h-sm); min-width: 0; }
+.view-bar .views { margin: 0; }
+.view-act { display: contents; }
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; }
+.chip-list { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; padding: 0; list-style: none; min-width: 0; }
+.chip { display: inline-flex; align-items: center; gap: var(--space-1); min-width: 0; max-width: 100%; min-height: var(--ctrl-h-sm); padding: 0 var(--space-1) 0 var(--space-3); border: var(--line-strong); border-radius: var(--radius-pill); background: var(--surface-1); font-size: var(--fs-meta); line-height: var(--lh-snug); }
+.chip-k { flex: none; color: var(--text-tertiary); }
+.chip-op { flex: none; color: var(--text-secondary); }
+.chip-v { min-width: 0; max-width: var(--c-chip-v-max); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--fw-medium); color: var(--text-primary); }
+.chip-x { flex: none; display: inline-grid; place-items: center; width: var(--ctrl-h-sm); height: var(--ctrl-h-sm); margin-left: var(--nudge); border-radius: var(--radius-pill); color: var(--text-secondary); }
+.chip-x:hover { background-image: var(--c-hover); color: var(--text-primary); }
+.chip-x:active { background-image: var(--c-active); }
+.chip-x .ico { width: .75rem; height: .75rem; }
+.add-filter { width: min(14rem, calc(100vw - 2 * var(--space-4))); padding: var(--space-1); max-height: 70dvh; }
+.add-filter ul { list-style: none; margin: 0; padding: 0; }
+.add-filter-item { display: flex; align-items: center; width: 100%; min-height: var(--ctrl-h-sm); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-primary); font: inherit; font-size: var(--fs-ui); text-align: left; cursor: pointer; }
+.add-filter-item:hover { background-image: var(--c-hover); }
+.save-view { width: min(18rem, calc(100vw - 2 * var(--space-4))); }
+.save-view form { display: grid; gap: var(--gap-group); }
+
+/* ---- bulk selection ---- */
+.dt tbody tr.is-selected > td { background-image: var(--c-f-selected); }
+.dt tbody tr.is-selected > td:first-child { box-shadow: var(--c-f-bar); }
+th.bulk-col, td.bulk-col { width: var(--c-bulk-col-w); padding-right: 0; }
+.bulk-check { width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--action-bg); cursor: pointer; vertical-align: middle; }
+.bulk-bar { position: sticky; bottom: var(--space-4); z-index: var(--z-sticky); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--gap-group); padding: var(--space-2) var(--space-3); border: var(--line-strong); border-radius: var(--radius-lg); background: var(--surface-3); box-shadow: var(--shadow-2); }
+.bulk-count { font-size: var(--fs-ui); font-weight: var(--fw-medium); white-space: nowrap; }
+.bulk-bar :is(select, input[type="date"], input[type="number"], input[type="text"]) { width: auto; min-width: 0; max-width: 100%; border-color: var(--border-strong); }
+.bulk-bar input[type="text"] { width: 14rem; }
+.bulk-val { display: inline-flex; align-items: center; gap: var(--space-2); }
+.bulk-val .hint { color: var(--text-tertiary); font-size: var(--fs-meta); }
+@media (width < 640px) {
+  .bulk-bar { bottom: calc(var(--tabbar-h) + var(--safe-b) + var(--space-2)); }
+  .bulk-bar > * { flex: 1 1 auto; }
+}
+.toast .btn.tertiary { flex: none; color: var(--inverse-fg); border-color: currentColor; }   /* Undo inside the inverse toast */
+.toast .btn.tertiary:hover { color: var(--inverse-fg); }
+
+/* ================================================================ D1 design pass (wave 8): toolbar, states, list cells ================================================================ */
+:root {
+  --c-list-sub-max: 12rem;       /* contacts: a person's title gets this much room beside the name before it ellipsizes */
+  --c-list-name-min: 20rem;      /* contacts: name cell never collapses */
+  --c-card-h: 5.5rem;            /* contact board card: equal heights */
+  --c-search-basis: 15rem;       /* the search box is still the widest control; shrinks before anything wraps */
+}
+
+/* ---- toolbar: saved views, fields, chips and "+ Filter" read as ONE block (no orphan row) ---- */
+@media (width >= 640px) {
+  .scroll-x > .seg { min-width: 0; }                        /* the view strip hugs its items instead of a full-width bar */
+}
+.filterbar { margin-bottom: var(--space-2); }
+.filters .field--grow { flex: 1 1 var(--c-search-basis); }
+.view-bar { gap: 0; margin-bottom: var(--gap-group); }
+.view-row { min-height: var(--ctrl-h-sm); }                 /* reserved: chips appearing/disappearing never move the table */
+.view-row .chip-add.btn { border: var(--bw-1) dashed var(--border-strong); border-radius: var(--radius-pill); min-height: var(--ctrl-h-sm); padding: 0 var(--space-3); color: var(--text-secondary); font-size: var(--fs-meta); }
+.view-row .chip-add.btn:hover { border-style: solid; background-image: var(--c-hover); color: var(--text-primary); }
+.view-row > .btn.tertiary.sm { min-height: var(--ctrl-h-sm); }
+.filters .btn.tertiary:not(.sm) { color: var(--text-secondary); }
+.filters .btn.tertiary:not(.sm):hover { color: var(--text-primary); }
+
+/* ---- states: set filters read as set (strong border, primary text); "Any" stays quiet ---- */
+.ms-field[data-set] { border-color: var(--border-strong); }
+.ms-field[data-set] .ms-value { color: var(--text-primary); font-weight: var(--fw-medium); }
+.ms-field:not([data-set]) .ms-value { color: var(--text-secondary); }
+.ms-trigger:active { background-image: var(--c-active); }
+.ms-trigger { transition: background-color var(--dur-1) var(--ease-out); }
+.ms-trigger:hover { background-image: var(--c-hover); }
+.ms-panel { border-color: var(--border-strong); }
+.ms-opt:active { background-image: var(--c-active); }
+.ms-opt:has(input:checked) { background-image: var(--c-f-selected); }
+.ms-list { scrollbar-width: thin; }
+.ms-head .ms-search { min-height: var(--ctrl-h-sm); }
+.ms-foot { padding-top: var(--space-2); border-top: var(--line); }
+.add-filter-item:active { background-image: var(--c-active); }
+.chip { box-sizing: border-box; transition: border-color var(--dur-1) var(--ease-out); }
+.chip:hover { border-color: var(--border-strong); }
+.bulk-bar { box-shadow: var(--shadow-2); }
+.bulk-bar > .bulk-count { padding-right: var(--space-1); }
+.bulk-bar .bulk-action { min-width: 11rem; }
+.bulk-bar .btn.primary:disabled { opacity: var(--op-muted); }
+@media (prefers-reduced-motion: reduce) { .ms-trigger, .chip, .chip-add { transition: none; } }
+
+/* ---- tables: row hover/press/selected, identity cell with room, one signal per row ---- */
+.dt tbody tr[data-row]:active > td { background-image: var(--c-active); }
+.ct-table { --cell-main-max: var(--cell-primary-max); --cell-sub-max: var(--c-list-sub-max); }
+.ct-table td.cell-primary { max-width: none; }
+@media (width >= 640px) { .ct-table td.cell-primary { min-width: var(--c-list-name-min); } }
+.ct-warm { margin-left: var(--space-2); font-size: var(--fs-meta); color: var(--text-tertiary); }   /* warmth: a word; weight, not hue, ranks it */
+.ct-warm[data-w="warm"] { color: var(--text-secondary); }
+.ct-warm[data-w="hot"] { color: var(--text-primary); font-weight: var(--fw-semibold); }
+.ct-str { align-items: center; }
+.ct-fresh { color: var(--text-secondary); }                 /* last touch is information, not an alarm: the cadence cell owns the signal */
+.ct-fresh[data-tone] { color: var(--text-secondary); font-weight: var(--fw-regular); }
+.ct-cad:not([data-tone]) { color: var(--text-secondary); }
+
+/* ---- boards: hover/press/focus on every card, equal heights, no hard truncation ---- */
+.board .kcard { transition: border-color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out); color: inherit; text-decoration: none; }
+.board .kcard:hover { border-color: var(--border-strong); background-image: var(--c-hover); }
+.board .kcard:active { background-image: var(--c-active); }
+.board .kcard:focus-visible { outline: var(--bw-2) solid var(--focus-ring); outline-offset: var(--ring-offset); }
+@media (prefers-reduced-motion: reduce) { .board .kcard { transition: none; } }
+.ct-card { min-height: var(--c-card-h); }
+.ct-card .kcard-title { display: block; min-width: 0; -webkit-line-clamp: unset; line-clamp: unset; }
+.ct-card-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); margin-top: auto; min-height: 1.25rem; }
+.ct-card-row .ct-warm { margin-left: 0; }
+.ct-card-date { font-size: var(--fs-meta); color: var(--text-tertiary); margin-left: auto; }
+.ct-card-date.is-over { color: var(--text-primary); font-weight: var(--fw-medium); }
+.chip-x { width: calc(var(--ctrl-h-sm) - 2 * var(--bw-1)); height: calc(var(--ctrl-h-sm) - 2 * var(--bw-1)); }   /* fits inside the chip's border: chip height == reserved row height */
+.ms-trigger .ms-value { max-width: 8rem; }   /* a long selection ellipsizes (title carries it) so the toolbar row never grows a line on filter change */
+.filters .field--grow { min-width: 10rem; }

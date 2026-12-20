@@ -1,0 +1,12 @@
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@shop.example header.s=s1;
+       spf=pass smtp.mailfrom=shop.example
+From: Deals <news@shop.example>
+To: jobmail@example.com
+Subject: Big sale, verify your savings code SAVE20
+Date: Wed, 25 Nov 2026 01:36:33 +0000
+Message-ID: <marketing@test>
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<html><body>Your code is 123456 <a href="https://shop.example/verify">verify</a></body></html>

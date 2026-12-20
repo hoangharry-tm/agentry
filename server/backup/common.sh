@@ -8,7 +8,7 @@ HEALTH_DIR=/var/lib/hermes-health
 export RESTIC_CACHE_DIR="$STATE/cache"   # /root is read-only under ProtectHome=read-only
 LIBDIR=/usr/local/lib/hermes-backup
 HHOME=/home/hermes
-NOTIFY_TARGET="discord:REPLACE_WITH_SYSTEM_CHANNEL_ID"   # #system (same channel the quota governor uses)
+NOTIFY_TARGET=discord:3000000000000000009   # #system (same channel the quota governor uses)
 
 log() { printf '%s %s\n' "$(date -u +%FT%TZ)" "$*"; }
 

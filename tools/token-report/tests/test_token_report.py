@@ -23,7 +23,7 @@ def mkdb(path, now):
 def test_collect_and_render(tmp_path):
     now = time.time()
     mkdb(str(tmp_path / "state.db"), now)
-    mkdb(str(tmp_path / "profiles" / "team-exec" / "state.db"), now)
+    mkdb(str(tmp_path / "profiles" / "career-exec" / "state.db"), now)
     d = tr.collect(str(tmp_path), 7, now)
     assert len(d["rows"]) == 1 or len(d["rows"]) == 2
     r = d["rows"][0]

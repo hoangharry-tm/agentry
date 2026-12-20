@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import filter_bar, filter_field, badge, empty with context %}
+{% block title %}Search{% endblock %}
+{% block main %}
+{% set total = res.contacts|length + res.companies|length + res.jobs|length %}
+<header class="page-head">
+  <div class="page-title" id="page-title"><h1>Search{% if qtext %}: {{ qtext }}{% endif %}</h1>
+  <p class="page-sub">{% if qtext %}{{ total }} result{{ '' if total == 1 else 's' }} across contacts, companies and jobs{% else %}Type a name, company or job title. Press <kbd>/</kbd> from anywhere.{% endif %}</p></div>
+</header>
+{% call filter_bar("/search", "Search", cls="search-form", target="#search-results", oob="#page-title") %}{{ filter_field("Search", "q", qtext, type="search", bare=True, grow=True, placeholder="Search contacts, companies, jobs", attrs={"maxlength": 100, "autofocus": ""}) }}{% endcall %}
+<div id="search-results" class="search-page">
+{% if qtext %}
+{% if total %}
+<div class="search-groups" data-rows>
+  {% if res.contacts %}<section class="search-group"><h2>Contacts <span class="group-count">{{ res.contacts|length }}</span></h2><ul class="result-list">
+    {% for c in res.contacts %}<li data-row tabindex="-1"><a class="result" href="/contacts/{{ c.id }}"><span class="result-type">Contact</span><span class="result-main"><b>{{ c.name }}</b><span class="result-sub">{{ c.title or 'No title' }}{% if c.company and c.company not in (c.title or '') %} at {{ c.company }}{% endif %}</span></span><span class="result-meta">{{ badge(c.stage) }}</span></a></li>{% endfor %}</ul></section>{% endif %}
+  {% if res.companies %}<section class="search-group"><h2>Companies <span class="group-count">{{ res.companies|length }}</span></h2><ul class="result-list">
+    {% for c in res.companies %}<li data-row tabindex="-1"><a class="result" href="/companies/{{ c.id }}"><span class="result-type">Company</span><span class="result-main"><b>{{ c.name }}</b><span class="result-sub">{% if c.tier %}Tier {{ c.tier }} · {% endif %}{{ c.open_jobs }} open job{{ '' if c.open_jobs == 1 else 's' }} · {{ c.contacts }} contact{{ '' if c.contacts == 1 else 's' }}</span></span></a></li>{% endfor %}</ul></section>{% endif %}
+  {% if res.jobs %}<section class="search-group"><h2>Jobs <span class="group-count">{{ res.jobs|length }}</span></h2><ul class="result-list">
+    {% for j in res.jobs %}<li data-row tabindex="-1"><a class="result" href="/jobs/{{ j.id }}"><span class="result-type">Job</span><span class="result-main"><b>{{ j.title }}</b><span class="result-sub">{{ j.company }}{% if j.location %} · {{ j.location }}{% endif %}{% if j.fit_score is not none %} · fit {{ j.fit_score }}{% endif %}</span></span><span class="result-meta">{{ badge(j.status) }}</span></a></li>{% endfor %}</ul></section>{% endif %}
+</div>
+{% else %}
+<div class="search-groups">{{ empty("No matches for “" ~ qtext ~ "”", "Try fewer letters, a company name, or part of a job title.", "/companies", "Browse companies") }}</div>
+{% endif %}
+{% endif %}
+</div>
+{% endblock %}

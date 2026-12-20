@@ -1,0 +1,45 @@
+{
+ "total": 4,
+ "jobPostings": [
+  {
+   "title": "2027 Summer Internship - Technology",
+   "externalPath": "/job/Belfast-United-Kingdom/XMLNAME-2027-Summer-Internship---Technology_R_1518241",
+   "locationsText": "Belfast, United Kingdom",
+   "postedOn": "Posted Yesterday",
+   "remoteType": "Office Focused",
+   "bulletFields": [
+    "R_1518241",
+    "Campus"
+   ]
+  },
+  {
+   "title": "Audit Manager, Internal Audit, Singapore",
+   "externalPath": "/job/Singapore-Singapore/Audit-Manager--Internal-Audit--Singapore_R_1520117",
+   "locationsText": "Singapore, Singapore",
+   "postedOn": "Posted 19 Days Ago",
+   "remoteType": "Office Focused",
+   "bulletFields": [
+    "R_1520117",
+    "Internal Audit"
+   ]
+  },
+  {
+   "title": "2027 Summer Internship - Software Developer",
+   "externalPath": "/job/Toronto-Ontario/Software-Developer-Intern_R_9001",
+   "locationsText": "Toronto, Ontario",
+   "postedOn": "Posted Today",
+   "bulletFields": [
+    "R_9001"
+   ]
+  },
+  {
+   "title": "Data Engineer Intern",
+   "externalPath": "/job/Multiple/Data-Engineer-Intern_R_9002",
+   "locationsText": "2 Locations",
+   "postedOn": "Posted Today",
+   "bulletFields": [
+    "R_9002"
+   ]
+  }
+ ]
+}

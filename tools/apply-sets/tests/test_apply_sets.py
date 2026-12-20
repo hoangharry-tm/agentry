@@ -48,5 +48,5 @@ def test_read_names_and_apply_plugins(tmp_path, monkeypatch):
         returncode = 0
 
     monkeypatch.setattr(apply_sets, "hermes", lambda p, *a: (calls.append(a), R())[1])
-    apply_sets.apply_plugins("team-scout", home, ["alpha", "beta", "gamma"])
+    apply_sets.apply_plugins("career-scout", home, ["alpha", "beta", "gamma"])
     assert calls == [("plugins", "install", "alpha", "--enable", "--yes-deps"), ("plugins", "enable", "beta")]

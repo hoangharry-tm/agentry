@@ -1,9 +1,9 @@
 #!/bin/bash
 # Build the custom sandbox image on the server with the hermes user's rootless Docker.
-# Ships docker/sandbox/Dockerfile + tools/appdb as a tar stream (no temp files in world-readable dirs).
+# Ships docker/sandbox/Dockerfile + tools/careerdb as a tar stream (no temp files in world-readable dirs).
 #
 # Hermes keeps ONE long-lived sandbox container per profile for the gateway's lifetime, so a rebuilt image is NOT
-# picked up by running containers (2026-11-25: 5 of 6 sandboxes still ran the old appdb after a rebuild).
+# picked up by running containers (2026-11-25: 5 of 6 sandboxes still ran the old careerdb after a rebuild).
 # After building, this script lists stale sandboxes. With --recycle it removes them and restarts the gateway, but
 # only if no Kanban task is running (home/workspace are host bind mounts, so nothing persistent is lost; only
 # in-container installs are). With --recycle the gateway is ALWAYS left running (restarted if containers were
@@ -27,7 +27,7 @@ case "${1:-}" in
   -h|--help) sed -n '2,/^set -e/p' "$0" | sed '$d'; exit 0 ;;
   *) echo "unknown arg: $1 (usage: $0 [--recycle])" >&2; exit 2 ;;
 esac
-COPYFILE_DISABLE=1 tar --no-xattrs --exclude tests --exclude __pycache__ --exclude .pytest_cache -czf - -C docker/sandbox Dockerfile -C ../../tools appdb \
+COPYFILE_DISABLE=1 tar --no-xattrs --exclude tests --exclude __pycache__ --exclude .pytest_cache -czf - -C docker/sandbox Dockerfile -C ../../tools careerdb \
   | ssh hermes 'sudo -iu hermes env XDG_RUNTIME_DIR=/run/user/1001 DOCKER_HOST=unix:///run/user/1001/docker.sock \
       docker build -t hermes-sandbox-company:latest -'
 
@@ -35,7 +35,7 @@ COPYFILE_DISABLE=1 tar --no-xattrs --exclude tests --exclude __pycache__ --exclu
 set -euo pipefail
 want=$(docker image inspect --format '{{.Id}}' hermes-sandbox-company:latest)
 busy=0
-if hermes -p team-exec kanban list 2>/dev/null | grep -qiE 'running|claimed'; then busy=1; fi
+if hermes -p career-exec kanban list 2>/dev/null | grep -qiE 'running|claimed'; then busy=1; fi
 drift=""
 for c in $(docker ps --filter label=hermes-agent=1 --format '{{.ID}}'); do
   have=$(docker inspect --format '{{.Image}}' "$c")

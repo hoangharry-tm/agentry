@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% from "_macros.html" import live, badge, stat, delta, funnel, signal, action, attention, empty, dot, spark with context %}
+{#- top level (not inside block main) so the nested {% block live %} can see these when rendered alone -#}
+{% set f = i.funnel %}{% set v = i.velocity %}{% set o = i.outreach %}{% set sr = i.series %}{% set th = i.throughput %}
+{% macro system_section() %}
+{% set failing = strip.cron|selectattr("failing")|list %}
+<section class="ov-sec section" aria-labelledby="h-sys">
+  <details class="ov-fold"{% if failing %} open{% endif %}>
+  <summary class="section-head"><h2 id="h-sys">System</h2>{% if failing %}<span class="section-meta">{{ failing|length }} failing</span>{% endif %}</summary>
+  <div class="groups">
+  <ul class="sys" role="list">
+    <li>{% if strip.governor.known %}<span class="sys-k">Quota governor</span><b class="sys-v num">L{{ strip.governor.level }}</b>{% if strip.governor.pinned is not none %}<span class="sys-n">pinned {{ strip.governor.pinned }}</span>{% endif %}{% else %}<span class="sys-k">Quota governor</span><b class="sys-v">unknown</b>{% endif %}</li>
+    <li><span class="sys-k">Crons</span>{% if not strip.cron %}<b class="sys-v">no data</b>{% elif failing %}<b class="sys-v sys-bad">{{ failing|length }} failing</b><span class="sys-n">of {{ strip.cron|length }}</span>{% else %}{{ dot("positive", strip.cron|length ~ " ok") }}{% endif %}</li>
+    <li><span class="sys-k">Blocked cards</span>{% if strip.blocked %}<a href="/ops"><b class="sys-v sys-warn num">{{ strip.blocked }}</b></a>{% else %}{{ dot("positive", "none") }}{% endif %}</li>
+    <li><span class="sys-k">Cards done, 7 d</span><b class="sys-v num">{{ th.totals.done_7d.current }}</b>{{ delta(th.totals.done_7d, "up", "vs last wk") }}</li>
+    {% if th.totals.failed_runs_7d.current %}<li><span class="sys-k">Failed runs, 7 d</span><b class="sys-v sys-bad num">{{ th.totals.failed_runs_7d.current }}</b>{{ delta(th.totals.failed_runs_7d, "down", "vs last wk") }}</li>{% endif %}
+  </ul>
+  {% if failing %}
+  <ul class="rows sys-fail" role="list">
+    {% for j in failing %}<li class="rows-item"><a class="rows-link" href="/ops"><span class="rows-main"><b>{{ j.name }}</b> <span class="muted">{{ j.lane }}</span></span><span class="rows-end"><span class="rows-meta">{{ j.last_status or "error" }}{% if j.failure_streak %} · {{ j.failure_streak }}x{% endif %}</span></span></a></li>{% endfor %}
+  </ul>
+  {% endif %}
+  </div>
+  </details>
+</section>
+{% endmacro %}
+{% set need = att|rejectattr("count", "equalto", 0)|list|length %}
+{% block title %}Overview{% endblock %}
+{% block main %}
+{% block live %}
+<div id="live" {{ live(["overview","jobs","contacts","drafts","kanban"]) }}>
+  <header class="page-head">
+    <div class="page-title">
+      <h1>Overview</h1>
+      <p class="page-sub">{% if i.empty %}Nothing tracked yet{% else %}{{ f.total }} jobs tracked · {% if need %}{{ need }} {{ 'area needs' if need == 1 else 'areas need' }} you{% else %}nothing needs you right now{% endif %} · updated <time datetime="{{ i.generated_at }}">{{ i.generated_at|dtfmt }} UTC</time>{% endif %}</p>
+    </div>
+    {% if approvals_url %}<div class="page-actions"><a class="btn" href="{{ approvals_url }}" rel="noreferrer noopener" target="_blank">#approvals in Discord <span aria-hidden="true">↗</span></a></div>{% endif %}
+  </header>
+
+  <div class="sections">
+  {#- 1. Attention: what needs the operator now -#}
+  <section class="ov-sec section" aria-label="Needs attention">
+    <ul class="att-strip" role="list">
+      {% for a in att %}{{ attention(a.count, a.label, a.severity, a.href) }}{% endfor %}
+    </ul>
+  </section>
+
+  {% if i.empty %}
+  <section class="ov-sec section">{{ empty("No jobs or contacts yet", "The scout and network lanes will fill this page as they work. Nothing to do right now.", "/ops", "See agent lanes") }}</section>
+  <div class="ov-split ov-split-even">{{ system_section() }}</div>
+  {% else %}
+
+  {#- 2. Do next + What changed -#}
+  <div class="ov-split">
+    <section class="ov-sec section ov-actions" aria-labelledby="h-actions">
+      <div class="section-head"><h2 id="h-actions">Do next</h2>{% if i.actions %}<span class="section-meta">{{ i.actions|length }}</span>{% endif %}</div>
+      {% if i.actions %}<ol class="rk-list">{% for a in i.actions %}{{ action(a) }}{% endfor %}</ol>
+      {% else %}{{ empty("Nothing to do", "No follow-ups, approvals or deadlines need you.") }}{% endif %}
+    </section>
+    <section class="ov-sec section ov-signals" aria-labelledby="h-signals">
+      <div class="section-head"><h2 id="h-signals">What changed</h2><span class="section-meta">last 24 h</span></div>
+      {% if i.signals %}<ol class="rk-list">{% for s in i.signals %}{{ signal(s) }}{% endfor %}</ol>
+      {% else %}{{ empty("Quiet day", "No offers, replies, blocks or new high-fit jobs in the last 24 hours.") }}{% endif %}
+    </section>
+  </div>
+
+  {#- 3. KPI row -#}
+  <section class="ov-sec section" aria-labelledby="h-kpi">
+    <div class="section-head"><h2 id="h-kpi">This week</h2></div>
+    <div class="stat-row">
+      {{ stat("Outreach sent", sr.outreach.current, "7 days", sr.outreach, sr.outreach.series, kind="bars", href="/activity") }}
+      {{ stat("Reply rate", o.weekly_reply_pct.current, ("%d replies / %d sent"|format(o.inbound.current, o.outbound.current)) if o.outbound.current else "no outreach sent", o.weekly_reply_pct, kpi.reply_series, unit="%", why=o.why, href="/contacts?view=waiting") }}
+      {{ stat("Applications", sr.applications.current, "submitted, 7 days", sr.applications, sr.applications.series, kind="bars", href="/jobs?status=applied&view=table") }}
+      {% set iv = kpi.interviews %}
+      {{ stat("Interviews", iv.arrivals.current if iv else 0, ("%d calls booked"|format(o.calls_booked.current)), iv.arrivals if iv else None, iv.arrivals_series if iv else None, kind="bars", href="/jobs?status=interviewing&view=table") }}
+      {{ stat("New high-fit jobs", sr.new_high_fit.current, "fit 70+, 7 days", sr.new_high_fit, sr.new_high_fit.series, kind="bars", href="/jobs?view=table&min_fit=70&sort=fit&dir=desc") }}
+    </div>
+  </section>
+
+  {#- 4. Two independent columns (no shared grid rows, so no dead holes): left = pipeline, relationships, deadlines;
+         right = velocity, reply rate, system. -#}
+  <div class="ov-cols ov-split-even">
+    <div class="sections">
+    <section class="ov-sec section" aria-labelledby="h-pipe">
+      <div class="section-head"><h2 id="h-pipe">Pipeline</h2><span class="section-meta">jobs reached each stage · now / ever</span></div>
+      <div class="groups">
+      {{ funnel(f.stages, f.bottleneck, "/jobs?view=table&status=") }}
+      {% if f.bottleneck %}<p class="ov-why">{{ f.why }}</p>{% endif %}
+      {% if f.exits %}<p class="ov-exits">Exits:
+        {% for x in f.exits if x.current %}<a href="/jobs?view=table&status={{ x.status }}">{{ x.status|label }} <b class="tnum">{{ x.current }}</b></a>{% endfor %}</p>{% endif %}
+      </div>
+    </section>
+    <section class="ov-sec section" aria-labelledby="h-cold">
+      <div class="section-head"><h2 id="h-cold">Going cold</h2><span class="section-meta">no touch in {{ i.cold.threshold_days }}+ days · {{ i.cold.count }}</span></div>
+      {% if i.cold["items"] %}
+      <ul class="rows" role="list">
+        {% for c in i.cold["items"][:6] %}
+        <li class="rows-item"><a class="rows-link" href="/contacts/{{ c.contact_id }}">
+          <span class="rows-main">{{ dot("negative" if c.warmth == "hot" else "warning" if c.warmth == "warm" else "neutral") }} <b>{{ c.name }}</b> <span class="muted">{{ c.company or "" }}</span></span>
+          <span class="rows-end">{{ badge(c.warmth) }}<span class="rows-meta num">{% if c.days_since is none %}never{% else %}{{ c.days_since }}d{% endif %}</span></span>
+        </a></li>
+        {% endfor %}
+      </ul>
+      {% if i.cold.count > 6 %}<p class="ov-more"><a href="/contacts?view=waiting">+{{ i.cold.count - 6 }} more</a></p>{% endif %}
+      {% else %}<p class="ov-calm">Everyone active has been touched in the last {{ i.cold.threshold_days }} days.</p>{% endif %}
+    </section>
+    <section class="ov-sec section" aria-labelledby="h-dl">
+      <div class="section-head"><h2 id="h-dl">Deadlines at risk</h2><span class="section-meta">next {{ i.deadlines.window_days }} days · {{ i.deadlines.count }}</span></div>
+      {% if i.deadlines["items"] %}
+      <ul class="rows" role="list">
+        {% for d in i.deadlines["items"] %}
+        <li class="rows-item"><a class="rows-link" href="/jobs/{{ d.job_id }}">
+          <span class="rows-main"><b>{{ d.title }}</b> <span class="muted">{{ d.company }}</span>{% if d.no_package %} <span class="flag">{{ dot("warning", "no package") }}</span>{% endif %}</span>
+          <span class="rows-end"><span class="due" data-sev="{{ d.severity }}">{% if d.overdue %}{{ -d.days_left }}d overdue{% elif d.days_left == 0 %}today{% else %}{{ d.days_left }}d{% endif %}</span></span>
+        </a></li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="ov-calm">No deadline in the next {{ i.deadlines.window_days }} days is at risk.</p>{% endif %}
+    </section>
+    </div>
+    <div class="sections">
+    <section class="ov-sec section" aria-labelledby="h-vel">
+      <details class="ov-fold">
+      <summary class="section-head"><h2 id="h-vel">Velocity and stuck</h2><span class="section-meta">median days in stage{% if v.stuck_count %} · {{ v.stuck_count }} stuck{% endif %}</span></summary>
+      <div class="groups">
+      <div class="group">
+      <ul class="vel" role="list">
+        {% for st in v.stages if st.current or st.median_days is not none %}
+        <li class="vel-item"><span class="vel-stage">{{ st.stage|label }}</span><b class="vel-days num">{% if st.median_days is none %}—{% else %}{{ st.median_days }}d{% endif %}</b></li>
+        {% endfor %}
+      </ul>
+      </div>
+      <div class="group">
+      <h3 class="eyebrow">Stuck <span class="tnum">{{ v.stuck_count }}</span></h3>
+      {% if v.stuck %}
+      <ul class="rows" role="list">
+        {% for s in v.stuck[:5] %}
+        <li class="rows-item stuck"><a class="rows-link" href="/jobs/{{ s.job_id }}">
+          <span class="rows-main"><b>{{ s.title }}</b> <span class="muted">{{ s.company }}</span></span>
+          <span class="rows-end"><span class="rows-meta">{{ s.stage|label }} · <span class="num">{{ s.days_in_stage|round|int }}d</span></span>
+          <span class="agebar" role="img" aria-label="{{ s.why }}"><span class="agebar-fill {{ width_class([100, s.days_in_stage / s.limit_days * 50]|min) }}"></span></span></span>
+        </a></li>
+        {% endfor %}
+      </ul>
+      {% if v.stuck_count > 5 %}<p class="ov-more"><a href="/jobs?view=table&sort=updated&dir=asc">+{{ v.stuck_count - 5 }} more stuck</a></p>{% endif %}
+      {% else %}<p class="ov-calm">No job is stuck.</p>{% endif %}
+      </div>
+      </div>
+      </details>
+    </section>
+    <section class="ov-sec section" aria-labelledby="h-reply">
+      {% set rr = o.reply_rate %}
+      <details class="ov-fold">
+      <summary class="section-head"><h2 id="h-reply">Reply rate</h2><span class="section-meta">contacts who answered / contacted{% if rr.contacted %} · {{ rr.overall_pct }}%{% endif %}</span></summary>
+      <div class="groups">
+      {% if rr.contacted %}
+      <p class="ov-lead"><b class="tnum">{{ rr.overall_pct }}%</b> <span class="muted">overall · {{ rr.replied }} of {{ rr.contacted }}</span></p>
+      <div class="hbars">
+        {% for title, rows in (("By type", rr.by_type), ("By channel", rr.by_channel)) %}
+        <div class="hbars-group group"><h3 class="hbars-title eyebrow">{{ title }}</h3>
+          {% for r in rows %}
+          <div class="hbar"><span class="hbar-label">{{ r.key|label }}</span><span class="hbar-track" role="img" aria-label="{{ r.pct }}% replied, {{ r.replied }} of {{ r.contacted }}"><span class="hbar-fill {{ width_class(r.pct or 0) }}"></span></span><span class="hbar-val num">{{ r.replied }}/{{ r.contacted }}</span></div>
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}{{ empty("No outreach yet", "Reply rate appears after the first message is sent.") }}{% endif %}
+      </div>
+      </details>
+    </section>
+    {{ system_section() }}
+    </div>
+  </div>
+  {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% endblock %}

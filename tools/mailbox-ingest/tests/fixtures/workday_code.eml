@@ -1,0 +1,12 @@
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@myworkday.com header.s=s1;
+       spf=pass smtp.mailfrom=myworkday.com
+From: Acme Careers <acme@myworkday.com>
+To: jobmail@example.com
+Subject: Your Workday verification code
+Date: Wed, 25 Nov 2026 01:36:33 +0000
+Message-ID: <workday_code@test>
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<html><body><p>Hello,</p><p>Your verification code is: <b>482 913</b></p><p>It expires in 10 minutes.</p></body></html>

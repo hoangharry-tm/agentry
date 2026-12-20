@@ -1,0 +1,12 @@
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@greenhouse-mail.io header.s=s1;
+       spf=pass smtp.mailfrom=greenhouse-mail.io
+From: Greenhouse <no-reply@us.greenhouse-mail.io>
+To: jobmail@example.com
+Subject: Confirm your email address
+Date: Wed, 25 Nov 2026 01:36:33 +0000
+Message-ID: <greenhouse_link@test>
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<html><body><p>Please confirm your email.</p><a href="https://my.greenhouse.io/users/confirm?token=abc123">Confirm email</a><a href="https://evil.example/confirm?t=1">Confirm (backup)</a><a href="http://my.greenhouse.io/x/confirm">insecure</a></body></html>

@@ -1,0 +1,11 @@
+{#- One "Needs you" button + popover menu (replaces three pills). The wrapper #counters swaps this on sse:overview. -#}
+{% set total = counters.due + counters.drafts + counters.approvals + counters.ready %}
+<button type="button" class="needs{{ ' is-hot' if total }}" popovertarget="needs-pop" aria-label="Needs you: {{ total }}"><span class="needs-label">Needs you</span><b class="needs-n tnum">{{ total }}</b></button>
+<div id="needs-pop" class="pop needs-pop" popover aria-label="Needs you">
+  <ul class="needs-list" role="list">
+    <li><a href="/contacts?view=due"><span>Follow-ups due</span><b class="tnum{{ ' hot' if counters.due }}">{{ counters.due }}</b></a></li>
+    <li><a href="/activity?entity=draft"><span>Drafts to review</span><b class="tnum">{{ counters.drafts }}</b></a></li>
+    <li><a href="/jobs?view=table&status=ready_to_submit"><span>Ready to submit</span><b class="tnum">{{ counters.ready }}</b></a></li>
+    <li><a href="/jobs?view=table&status=awaiting_approval"><span>Awaiting your approval</span><b class="tnum">{{ counters.approvals }}</b></a></li>
+  </ul>
+</div>

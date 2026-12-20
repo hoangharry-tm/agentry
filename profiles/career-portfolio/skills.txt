@@ -1,0 +1,2 @@
+# Hermes hub skills to install (one identifier per line; never --force past a blocked scan)
+official/research/blogwatcher

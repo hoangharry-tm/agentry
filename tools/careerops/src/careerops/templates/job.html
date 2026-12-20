@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% from "_macros.html" import live, badge, fit, changed, button, empty, timeline, select_field, field, dot with context %}
+{% from "_entity.html" import deadline_chip, stepper, connections with context %}
+{% set j = d.j %}
+{% block title %}{{ j.title }}{% endblock %}
+{% block main %}
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/jobs">Jobs</a><span aria-hidden="true">/</span><span aria-current="page">{{ j.title }}</span></nav>
+{% block live %}
+<div id="live" {{ live(["job-" ~ j.id]) }}>
+  <div class="entity-top">
+  <header class="entity-head">
+    <div class="entity-id">
+      <p class="entity-eyebrow"><a href="/companies/{{ j.company_id }}">{{ j.company }}</a>{% if j.team %} · {{ j.team }}{% endif %}{% if j.location %} · {{ j.location }}{% endif %}{% if j.remote and j.remote != 'unknown' %} · {{ j.remote }}{% endif %} · {{ j.season }}</p>
+      <h1 class="entity-title vt-title">{{ j.title }}</h1>
+    </div>
+    <div class="entity-actions">
+      {% if j.apply_url %}{{ button("Open application", "primary", href=j.apply_url, attrs={"rel": "noreferrer noopener", "target": "_blank"}) }}
+      {{ button("Open posting", "secondary", href=j.url, attrs={"rel": "noreferrer noopener", "target": "_blank"}) }}
+      {% else %}{{ button("Open posting", "primary", href=j.url, attrs={"rel": "noreferrer noopener", "target": "_blank"}) }}{% endif %}
+      {{ button("Edit", "secondary", attrs={"data-edit": "/jobs/" ~ j.id ~ "/edit", "data-edit-title": "Edit job"}) }}
+    </div>
+  </header>
+  <div class="entity-state">
+      <div class="entity-meta">
+        <button type="button" class="status-btn" popovertarget="job-status-pop" aria-label="Status: {{ j.status|label }}. Change status">{{ badge(j.status) }}<span class="status-caret" aria-hidden="true"></span></button>
+        {{ deadline_chip(d.deadline) }}
+        {% if j.fit_score is not none %}<span class="meta-item"><span class="meta-k">Fit</span> {{ fit(j.fit_score) }}</span>{% endif %}
+        <span class="meta-item muted">{{ changed(d.changed) }}</span>
+      </div>
+      <div id="job-status-pop" class="pop" popover aria-label="Change status">
+        <form class="pop-form" hx-post="/jobs/{{ j.id }}/status" hx-target="#job-status-flash" hx-swap="innerHTML" hx-sync="this:drop" data-opt="set" data-opt-field="status" data-opt-target=".status-btn .badge">
+          {{ select_field("Status", "status", [("", "Choose status…")] + ui_statuses|list, required=True) }}
+          {{ field("Note (optional)", "note", "", attrs={"maxlength": 300}) }}
+          <div id="job-status-flash" class="flashbox" role="status"></div>
+          {{ button("Change status", "primary", type="submit", size="sm") }}
+        </form>
+      </div>
+  </div>
+  <section class="entity-stepper" aria-label="Pipeline">{{ stepper(d.stepper) }}</section>
+  </div>
+
+  <div class="detail entity">
+    <div class="detail-main">
+      {% if j.requirements %}
+      <section class="card entity-card" aria-labelledby="h-req"><h2 class="entity-h" id="h-req">Requirements</h2><pre class="body body-clip">{{ j.requirements }}</pre></section>
+      {% endif %}
+      {% if j.jd_text %}
+      <section class="card entity-card" aria-labelledby="h-jd"><h2 class="entity-h" id="h-jd">Job description</h2><pre class="body body-clip">{{ j.jd_text }}</pre></section>
+      {% endif %}
+      {% if j.notes %}
+      <section class="card entity-card" aria-labelledby="h-notes"><h2 class="entity-h" id="h-notes">Notes</h2><p class="notes">{{ j.notes }}</p></section>
+      {% endif %}
+      <section class="card entity-card" aria-labelledby="h-contacts"><h2 class="entity-h" id="h-contacts">Linked contacts <span class="entity-count">{{ d.contacts|length }}</span></h2>
+        {% if d.contacts %}
+        <ul class="plist" role="list">
+          {% for c in d.contacts %}<li><a class="prow" href="/contacts/{{ c.id }}"><span class="prow-main"><b>{{ c.name }}</b>{% if c.title %} <span class="muted">{{ c.title }}</span>{% endif %}{% if c.relation %} <span class="prow-rel">{{ c.relation|label }}</span>{% endif %}</span><span class="prow-end">{{ badge(c.warmth) }} {{ badge(c.stage) }}</span></a></li>{% endfor %}
+        </ul>
+        {% else %}{{ empty("No one linked to this job yet", "Ask the network lane to find a contact here, or link one from a contact page.", "/companies/" ~ j.company_id, "See " ~ j.company ~ " contacts") }}{% endif %}
+      </section>
+      <section class="card entity-card" aria-labelledby="h-known"><h2 class="entity-h" id="h-known">People you know at {{ j.company }} <span class="entity-count">{{ d.known|length }}</span></h2>
+        {% if d.known %}
+        <ul class="plist" role="list">
+          {% for c in d.known %}<li><a class="prow" href="/contacts/{{ c.id }}"><span class="prow-main"><b>{{ c.name }}</b>{% if c.title %} <span class="muted">{{ c.title }}</span>{% endif %}</span><span class="prow-end">{{ badge(c.warmth) }} {{ badge(c.stage) }}</span></a></li>{% endfor %}
+        </ul>
+        <p class="muted small"><a href="{{ qurl('/contacts', {}, company=j.company_id) }}">Open in contacts</a></p>
+        {% else %}<p class="muted small">No one in your network at {{ j.company }} yet.</p>{% endif %}
+      </section>
+      <section class="card entity-card" aria-labelledby="h-tl"><h2 class="entity-h" id="h-tl">Timeline</h2>
+        {{ timeline(d.timeline, "No history yet", "Status changes and outreach about this job appear here.") }}
+      </section>
+    </div>
+    <aside class="detail-side" aria-label="Job facts and next steps">
+      <section class="card entity-card" aria-labelledby="h-next"><h2 class="entity-h" id="h-next">Package and approval</h2>
+<div class="groups">
+        {% set nxt = d.pending_drafts|length + d.ops_cards|length + (1 if j.status in ('awaiting_approval', 'ready_to_submit') else 0) %}
+        {% if j.status in ('ready_to_submit', 'awaiting_approval') %}
+        <form class="next-line" hx-post="/jobs/{{ j.id }}/submitted" hx-target="#job-submit-flash" hx-swap="innerHTML" hx-confirm="Mark this application as submitted?">
+          {{ dot("warning") }} <b>{{ "Ready for you to submit" if j.status == 'ready_to_submit' else "Waiting for your approval" }}</b>
+          {{ button("Mark submitted", "primary", type="submit", size="sm") }}
+        </form>
+        <div id="job-submit-flash" class="flashbox" role="status"></div>
+        {% endif %}
+        {% if j.status == 'awaiting_approval' %}
+        <p class="next-line">{{ dot("warning") }} <b>Waiting for your approval</b>{% if approvals_url %} <a href="{{ approvals_url }}" rel="noreferrer noopener" target="_blank">Open #approvals <span aria-hidden="true">↗</span></a>{% endif %}</p>
+        {% endif %}
+        {% if d.drafts %}
+        <ul class="plist" role="list">
+          {% for x in d.drafts %}<li><a class="prow" href="/contacts/{{ x.contact_id }}"><span class="prow-main"><b>{{ x.kind|label }}{% if x.contact_name %} to {{ x.contact_name }}{% endif %}</b>{% if x.subject and not x.subject.startswith('Draft for contact') %} <span class="muted">{{ x.subject }}</span>{% endif %}</span><span class="prow-end">{{ badge(x.status) }}</span></a></li>{% endfor %}
+        </ul>
+        {% endif %}
+        {% if d.ops_cards %}
+        <ul class="plist" role="list" aria-label="Ops cards">
+          {% for t in d.ops_cards %}<li><a class="prow" href="{{ qurl('/ops', {}, task=t.id) }}#drawer"><span class="prow-main">{{ t.title }}</span><span class="prow-end">{{ badge(t.status) }}</span></a></li>{% endfor %}
+        </ul>
+        {% endif %}
+        {% if not nxt and not d.drafts %}<p class="muted small">No drafts or approvals for this job.</p>{% endif %}
+        <p class="muted small">Agents apply and prepare packages; you approve in Discord.</p>
+        <dl class="facts">
+          {% if j.package_path %}<div><dt>Package</dt><dd class="break-safe">{{ j.package_path }}</dd></div>{% endif %}
+          {% if j.applied_at %}<div><dt>Applied</dt><dd>{{ j.applied_at }}</dd></div>{% endif %}
+        </dl>
+      </div>
+      </section>
+      <section class="card entity-card" aria-labelledby="h-det"><h2 class="entity-h" id="h-det">Details</h2>
+        <dl class="facts">
+          {% if j.source %}<div><dt>Source</dt><dd>{{ j.source }}</dd></div>{% endif %}
+          {% if j.fit_reason %}<div><dt>Why this fit</dt><dd>{{ j.fit_reason }}</dd></div>{% endif %}
+          {% if j.posted_at %}<div><dt>Posted</dt><dd>{{ j.posted_at[:10] }}</dd></div>{% endif %}
+          {% if j.location %}<div><dt>Location</dt><dd>{{ j.location }}</dd></div>{% endif %}
+          {% if j.remote and j.remote != 'unknown' %}<div><dt>Work mode</dt><dd>{{ j.remote|label }}</dd></div>{% endif %}
+          {% if j.team %}<div><dt>Team</dt><dd>{{ j.team }}</dd></div>{% endif %}
+          <div><dt>Season</dt><dd>{{ j.season }}</dd></div>
+        </dl>
+      </section>
+      {{ connections("job:" ~ j.id) }}
+    </aside>
+  </div>
+</div>
+{% endblock %}
+{% endblock %}

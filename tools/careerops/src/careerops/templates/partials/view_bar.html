@@ -1,0 +1,3 @@
+{#- #view-bar re-render for POST /views and /views/<id>/delete (routes/views.py). -#}
+{% from "_macros.html" import view_bar with context %}
+{{ view_bar(page, base, state, chips, params, query, saved, add_fields, flash=flash) }}

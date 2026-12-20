@@ -1,0 +1,17 @@
+{
+  "guild_id": "200000000000000000",
+  "lanes": [
+    {"key": "exec", "label": "Exec", "profile": "career-exec",
+     "channels": [{"name": "#career-exec", "id": "3000000000000000002"}, {"name": "#approvals", "id": "3000000000000000001"}]},
+    {"key": "apps", "label": "Applications", "profile": "career-apps",
+     "channels": [{"name": "#applications", "id": "3000000000000000003"}]},
+    {"key": "portfolio", "label": "Portfolio", "profile": "career-portfolio",
+     "channels": [{"name": "#portfolio", "id": "3000000000000000004"}]},
+    {"key": "scout", "label": "Scout", "profile": "career-scout",
+     "channels": [{"name": "#job-board", "id": "3000000000000000005"}]},
+    {"key": "network", "label": "Networking", "profile": "career-network",
+     "channels": [{"name": "#networking", "id": "3000000000000000006"}, {"name": "#call-recordings", "id": "3000000000000000007"}]},
+    {"key": "interview", "label": "Interview", "profile": "career-interview",
+     "channels": [{"name": "#interview-prep", "id": "3000000000000000008"}]}
+  ]
+}

@@ -1,0 +1,2 @@
+interview-prep-coach
+hermes-session-reset-policy  # community, pinned 0.4.3@88b0a7ba, reviewed 2026-12-06 (adds pre_llm_call for opt-in carry_over; we leave it off)

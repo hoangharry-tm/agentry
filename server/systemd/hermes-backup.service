@@ -1,0 +1,23 @@
+[Unit]
+Description=Hermes nightly backup (restic)
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/hermes-backup/hermes-backup.sh
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=3h
+# Hardening. Root needs to READ /home/hermes (all hermes data is 0600/0700) but may only WRITE the repo
+# and its own state dir. Notifications go through `systemd-run -p User=hermes` (see common.sh), a separate
+# transient unit, so the hermes CLI's lock-file writes don't need to be allowed here.
+ProtectSystem=strict
+ReadWritePaths=/var/backups/hermes-restic /var/lib/hermes-backup /var/lib/hermes-health
+ProtectHome=read-only
+PrivateTmp=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictRealtime=yes
+LockPersonality=yes

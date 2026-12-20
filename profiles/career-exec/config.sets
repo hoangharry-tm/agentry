@@ -1,0 +1,25 @@
+# key = value  (applied with: hermes -p <profile> config set key value)
+agent.reasoning_effort = high
+discord.allowed_channels = 3000000000000000002,3000000000000000001,3000000000000000003,3000000000000000004,3000000000000000005,3000000000000000006,3000000000000000007,3000000000000000008
+discord.free_response_channels = 3000000000000000002,3000000000000000001,3000000000000000003,3000000000000000004,3000000000000000005,3000000000000000006,3000000000000000007,3000000000000000008
+platforms.discord.extra.allow_admin_from = ["100000000000000001"]
+# Kanban: Career Exec fans out to its managers with kanban_create, both from #career-exec chats and from card
+# runs (card workers start on the cli platform). Managers have the same toolset (2026-11-25) so they can hand off up/sideways.
+platform_toolsets.discord = ["hermes-discord", "kanban"]
+platform_toolsets.cli = ["hermes-cli", "kanban"]
+kanban.default_assignee = career-exec
+
+# Token diet: hide skills this role never uses (they cost index tokens in every prompt + skill_view loads).
+# Hub/local skills in use (one-three-one-rule, blogwatcher, memento-flashcards, careerdb, discord-thread-naming) stay enabled.
+skills.disabled = ["claude-code", "codex", "computer-use", "ascii-video", "baoyu-infographic", "claude-design", "manim-video", "p5js", "popular-web-designs", "songwriting-and-ai-music", "obsidian", "product-price-monitor", "teams-meeting-pipeline", "maps", "xurl", "dogfood", "requesting-code-review", "simplify-code", "spike", "systematic-debugging", "test-driven-development", "competitor-news-monitor", "grounded-citations", "document-to-action-items", "architecture-diagram", "sdlc-review", "email-inbox-triage", "himalaya", "youtube-content", "google-workspace", "microsoft-office", "meeting-action-items", "arxiv", "codebase-inspection", "github", "blocked-page-recovery"]
+
+# Thread per top-level message in #career-exec only. Manager/courier channels stay inline (the operator replies to
+# couriers there, e.g. `submitted <id>` in #approvals).
+discord.free_response_auto_thread = true
+discord.no_thread_channels = 3000000000000000001,3000000000000000003,3000000000000000004,3000000000000000005,3000000000000000006,3000000000000000007,3000000000000000008
+
+# Routine scheduled runs on Terra (the operator, 2026-11-25 "middle ground"); effort stays high via agent.reasoning_effort.
+# cron.model is a fleet default, NOT a per-job pin, so runs still fall back to fallback_providers when Plus is exhausted
+# (docs: features/cron.md "Which model does a cron job run on?" + pinned jobs never fall back).
+cron.model = gpt-6.1-terra
+cron.model_provider = openai-codex

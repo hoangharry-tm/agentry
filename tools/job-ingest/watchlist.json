@@ -1,0 +1,571 @@
+{
+ "_comment": "Verified with one real request each on the date in 'verified'. Set \"disabled\": true to skip. Names are the careerdb company names.",
+ "companies": [
+  {
+   "name": "Faire",
+   "ats": "greenhouse",
+   "slug": "faire",
+   "careers_url": "https://job-boards.greenhouse.io/faire",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Databricks",
+   "ats": "greenhouse",
+   "slug": "databricks",
+   "careers_url": "https://job-boards.greenhouse.io/databricks",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Stripe",
+   "ats": "greenhouse",
+   "slug": "stripe",
+   "careers_url": "https://job-boards.greenhouse.io/stripe",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Anthropic",
+   "ats": "greenhouse",
+   "slug": "anthropic",
+   "careers_url": "https://job-boards.greenhouse.io/anthropic",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Affirm",
+   "ats": "greenhouse",
+   "slug": "affirm",
+   "careers_url": "https://job-boards.greenhouse.io/affirm",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Airbnb",
+   "ats": "greenhouse",
+   "slug": "airbnb",
+   "careers_url": "https://job-boards.greenhouse.io/airbnb",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Asana",
+   "ats": "greenhouse",
+   "slug": "asana",
+   "careers_url": "https://job-boards.greenhouse.io/asana",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Coinbase",
+   "ats": "greenhouse",
+   "slug": "coinbase",
+   "careers_url": "https://job-boards.greenhouse.io/coinbase",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Figma",
+   "ats": "greenhouse",
+   "slug": "figma",
+   "careers_url": "https://job-boards.greenhouse.io/figma",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Reddit",
+   "ats": "greenhouse",
+   "slug": "reddit",
+   "careers_url": "https://job-boards.greenhouse.io/reddit",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Pinterest",
+   "ats": "greenhouse",
+   "slug": "pinterest",
+   "careers_url": "https://job-boards.greenhouse.io/pinterest",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Cloudflare",
+   "ats": "greenhouse",
+   "slug": "cloudflare",
+   "careers_url": "https://job-boards.greenhouse.io/cloudflare",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Datadog",
+   "ats": "greenhouse",
+   "slug": "datadog",
+   "careers_url": "https://job-boards.greenhouse.io/datadog",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "MongoDB",
+   "ats": "greenhouse",
+   "slug": "mongodb",
+   "careers_url": "https://job-boards.greenhouse.io/mongodb",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Twilio",
+   "ats": "greenhouse",
+   "slug": "twilio",
+   "careers_url": "https://job-boards.greenhouse.io/twilio",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Elastic",
+   "ats": "greenhouse",
+   "slug": "elastic",
+   "careers_url": "https://job-boards.greenhouse.io/elastic",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Okta",
+   "ats": "greenhouse",
+   "slug": "okta",
+   "careers_url": "https://job-boards.greenhouse.io/okta",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Samsara",
+   "ats": "greenhouse",
+   "slug": "samsara",
+   "careers_url": "https://job-boards.greenhouse.io/samsara",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "GitLab",
+   "ats": "greenhouse",
+   "slug": "gitlab",
+   "careers_url": "https://job-boards.greenhouse.io/gitlab",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Lyft",
+   "ats": "greenhouse",
+   "slug": "lyft",
+   "careers_url": "https://job-boards.greenhouse.io/lyft",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Instacart",
+   "ats": "greenhouse",
+   "slug": "instacart",
+   "careers_url": "https://job-boards.greenhouse.io/instacart",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Robinhood",
+   "ats": "greenhouse",
+   "slug": "robinhood",
+   "careers_url": "https://job-boards.greenhouse.io/robinhood",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Brex",
+   "ats": "greenhouse",
+   "slug": "brex",
+   "careers_url": "https://job-boards.greenhouse.io/brex",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Scale AI",
+   "ats": "greenhouse",
+   "slug": "scaleai",
+   "careers_url": "https://job-boards.greenhouse.io/scaleai",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Roblox",
+   "ats": "greenhouse",
+   "slug": "roblox",
+   "careers_url": "https://job-boards.greenhouse.io/roblox",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Hootsuite",
+   "ats": "greenhouse",
+   "slug": "hootsuite",
+   "careers_url": "https://job-boards.greenhouse.io/hootsuite",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Tailscale",
+   "ats": "greenhouse",
+   "slug": "tailscale",
+   "careers_url": "https://job-boards.greenhouse.io/tailscale",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Geotab",
+   "ats": "greenhouse",
+   "slug": "geotab",
+   "careers_url": "https://job-boards.greenhouse.io/geotab",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Discord",
+   "ats": "greenhouse",
+   "slug": "discord",
+   "careers_url": "https://job-boards.greenhouse.io/discord",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Mozilla",
+   "ats": "greenhouse",
+   "slug": "mozilla",
+   "careers_url": "https://job-boards.greenhouse.io/mozilla",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Toast",
+   "ats": "greenhouse",
+   "slug": "toast",
+   "careers_url": "https://job-boards.greenhouse.io/toast",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Gusto",
+   "ats": "greenhouse",
+   "slug": "gusto",
+   "careers_url": "https://job-boards.greenhouse.io/gusto",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Carta",
+   "ats": "greenhouse",
+   "slug": "carta",
+   "careers_url": "https://job-boards.greenhouse.io/carta",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Waymo",
+   "ats": "greenhouse",
+   "slug": "waymo",
+   "careers_url": "https://job-boards.greenhouse.io/waymo",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Rubrik",
+   "ats": "greenhouse",
+   "slug": "rubrik",
+   "careers_url": "https://job-boards.greenhouse.io/rubrik",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Verkada",
+   "ats": "greenhouse",
+   "slug": "verkada",
+   "careers_url": "https://job-boards.greenhouse.io/verkada",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "HubSpot",
+   "ats": "greenhouse",
+   "slug": "hubspotjobs",
+   "careers_url": "https://job-boards.greenhouse.io/hubspotjobs",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Grafana Labs",
+   "ats": "greenhouse",
+   "slug": "grafanalabs",
+   "careers_url": "https://job-boards.greenhouse.io/grafanalabs",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "PagerDuty",
+   "ats": "greenhouse",
+   "slug": "pagerduty",
+   "careers_url": "https://job-boards.greenhouse.io/pagerduty",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "OpenTable",
+   "ats": "greenhouse",
+   "slug": "opentable",
+   "careers_url": "https://job-boards.greenhouse.io/opentable",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Dropbox",
+   "ats": "greenhouse",
+   "slug": "dropbox",
+   "careers_url": "https://job-boards.greenhouse.io/dropbox",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Mixpanel",
+   "ats": "greenhouse",
+   "slug": "mixpanel",
+   "careers_url": "https://job-boards.greenhouse.io/mixpanel",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Spotify",
+   "ats": "lever",
+   "slug": "spotify",
+   "careers_url": "https://jobs.lever.co/spotify",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Palantir",
+   "ats": "lever",
+   "slug": "palantir",
+   "careers_url": "https://jobs.lever.co/palantir",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Wattpad",
+   "ats": "lever",
+   "slug": "wattpad",
+   "careers_url": "https://jobs.lever.co/wattpad",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Cohere",
+   "ats": "ashby",
+   "slug": "cohere",
+   "careers_url": "https://jobs.ashbyhq.com/cohere",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Wealthsimple",
+   "ats": "ashby",
+   "slug": "wealthsimple",
+   "careers_url": "https://jobs.ashbyhq.com/wealthsimple",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "1Password",
+   "ats": "ashby",
+   "slug": "1password",
+   "careers_url": "https://jobs.ashbyhq.com/1password",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "OpenAI",
+   "ats": "ashby",
+   "slug": "openai",
+   "careers_url": "https://jobs.ashbyhq.com/openai",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Notion",
+   "ats": "ashby",
+   "slug": "notion",
+   "careers_url": "https://jobs.ashbyhq.com/notion",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Ramp",
+   "ats": "ashby",
+   "slug": "ramp",
+   "careers_url": "https://jobs.ashbyhq.com/ramp",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Jobber",
+   "ats": "ashby",
+   "slug": "jobber",
+   "careers_url": "https://jobs.ashbyhq.com/jobber",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Lightspeed",
+   "ats": "ashby",
+   "slug": "lightspeed",
+   "careers_url": "https://jobs.ashbyhq.com/lightspeed",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "KOHO",
+   "ats": "ashby",
+   "slug": "koho",
+   "careers_url": "https://jobs.ashbyhq.com/koho",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Vanta",
+   "ats": "ashby",
+   "slug": "vanta",
+   "careers_url": "https://jobs.ashbyhq.com/vanta",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Cursor",
+   "ats": "ashby",
+   "slug": "cursor",
+   "careers_url": "https://jobs.ashbyhq.com/cursor",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Perplexity",
+   "ats": "ashby",
+   "slug": "perplexity",
+   "careers_url": "https://jobs.ashbyhq.com/perplexity",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Harvey",
+   "ats": "ashby",
+   "slug": "harvey",
+   "careers_url": "https://jobs.ashbyhq.com/harvey",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Sierra",
+   "ats": "ashby",
+   "slug": "sierra",
+   "careers_url": "https://jobs.ashbyhq.com/sierra",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "NVIDIA",
+   "ats": "workday",
+   "tenant": "nvidia",
+   "wd": "wd5",
+   "site": "NVIDIAExternalCareerSite",
+   "careers_url": "https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "TD",
+   "ats": "workday",
+   "tenant": "td",
+   "wd": "wd3",
+   "site": "TD_Bank_Careers",
+   "careers_url": "https://td.wd3.myworkdayjobs.com/TD_Bank_Careers",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "BMO",
+   "ats": "workday",
+   "tenant": "bmo",
+   "wd": "wd3",
+   "site": "External",
+   "careers_url": "https://bmo.wd3.myworkdayjobs.com/External",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "CIBC",
+   "ats": "workday",
+   "tenant": "cibc",
+   "wd": "wd3",
+   "site": "search",
+   "careers_url": "https://cibc.wd3.myworkdayjobs.com/search",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "RBC",
+   "ats": "workday",
+   "tenant": "rbc",
+   "wd": "wd3",
+   "site": "RBCGlobal1",
+   "careers_url": "https://rbc.wd3.myworkdayjobs.com/RBCGlobal1",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Ciena",
+   "ats": "workday",
+   "tenant": "ciena",
+   "wd": "wd5",
+   "site": "Careers",
+   "careers_url": "https://ciena.wd5.myworkdayjobs.com/Careers",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Salesforce",
+   "ats": "workday",
+   "tenant": "salesforce",
+   "wd": "wd12",
+   "site": "External_Career_Site",
+   "careers_url": "https://salesforce.wd12.myworkdayjobs.com/External_Career_Site",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Adobe",
+   "ats": "workday",
+   "tenant": "adobe",
+   "wd": "wd5",
+   "site": "external_experienced",
+   "careers_url": "https://adobe.wd5.myworkdayjobs.com/external_experienced",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Intel",
+   "ats": "workday",
+   "tenant": "intel",
+   "wd": "wd1",
+   "site": "External",
+   "careers_url": "https://intel.wd1.myworkdayjobs.com/External",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Autodesk",
+   "ats": "workday",
+   "tenant": "autodesk",
+   "wd": "wd1",
+   "site": "Ext",
+   "careers_url": "https://autodesk.wd1.myworkdayjobs.com/Ext",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Mastercard",
+   "ats": "workday",
+   "tenant": "mastercard",
+   "wd": "wd1",
+   "site": "CorporateCareers",
+   "careers_url": "https://mastercard.wd1.myworkdayjobs.com/CorporateCareers",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Manulife",
+   "ats": "workday",
+   "tenant": "manulife",
+   "wd": "wd3",
+   "site": "MFCJH_Jobs",
+   "careers_url": "https://manulife.wd3.myworkdayjobs.com/MFCJH_Jobs",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Thomson Reuters",
+   "ats": "workday",
+   "tenant": "thomsonreuters",
+   "wd": "wd5",
+   "site": "External_Career_Site",
+   "careers_url": "https://thomsonreuters.wd5.myworkdayjobs.com/External_Career_Site",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Workday",
+   "ats": "workday",
+   "tenant": "workday",
+   "wd": "wd5",
+   "site": "Workday",
+   "careers_url": "https://workday.wd5.myworkdayjobs.com/Workday",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "PayPal",
+   "ats": "workday",
+   "tenant": "paypal",
+   "wd": "wd1",
+   "site": "jobs",
+   "careers_url": "https://paypal.wd1.myworkdayjobs.com/jobs",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Visa",
+   "ats": "workday",
+   "tenant": "visa",
+   "wd": "wd5",
+   "site": "Visa",
+   "careers_url": "https://visa.wd5.myworkdayjobs.com/Visa",
+   "verified": "2026-11-24"
+  },
+  {
+   "name": "Equifax",
+   "ats": "workday",
+   "tenant": "equifax",
+   "wd": "wd5",
+   "site": "External",
+   "careers_url": "https://equifax.wd5.myworkdayjobs.com/External",
+   "verified": "2026-11-24"
+  }
+ ]
+}

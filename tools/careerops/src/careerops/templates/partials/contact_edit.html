@@ -1,0 +1,32 @@
+{#- Edit drawer body (fetched fresh on open). Context: c (current row), stages, warmths, v (submitted values on error), errs. -#}
+{% from "_macros.html" import field, select_field, textarea_field, button with context %}
+{% set v = v or {} %}{% set errs = errs or {} %}
+{%- macro val(name) -%}{{ v[name] if name in v else (c[name] or '') }}{%- endmacro -%}
+<form class="ct-edit" hx-post="/contacts/{{ c.id }}/edit" hx-target="this" hx-swap="outerHTML">
+  <input type="hidden" name="ui" value="drawer">
+  {% for n in ("stage","warmth","next_action","next_action_date","tags","notes","title","email","linkedin_url","school","location","shared_ties") %}<input type="hidden" name="o_{{ n }}" value="{{ orig[n] if orig and n in orig else (c[n] or '') }}">{% endfor %}
+  {% if errs._form %}<p class="field-error ct-form-error" role="alert">{{ errs._form }}</p>{% endif %}
+  <div class="ct-form-row">
+    {{ select_field("Stage", "stage", stages, value=(v.stage if 'stage' in v else c.stage), required=True, error=errs.stage) }}
+    {{ select_field("Warmth", "warmth", warmths, value=(v.warmth if 'warmth' in v else c.warmth), required=True, error=errs.warmth) }}
+  </div>
+  {{ field("Next action", "next_action", val("next_action"), attrs={"maxlength": 300}, error=errs.next_action) }}
+  {{ field("Next action date", "next_action_date", val("next_action_date"), type="date", chips=True, error=errs.next_action_date) }}
+  {{ field("Tags", "tags", val("tags"), hint="Comma separated", attrs={"maxlength": 300}, error=errs.tags) }}
+  {{ textarea_field("Notes", "notes", val("notes"), rows=5, attrs={"maxlength": 5000}, error=errs.notes) }}
+  <h3 class="ct-edit-h">Profile</h3>
+  {{ field("Title", "title", val("title"), attrs={"maxlength": 300}, error=errs.title) }}
+  <div class="ct-form-row">
+    {{ field("Email", "email", val("email"), type="email", attrs={"maxlength": 300, "autocomplete": "off"}, error=errs.email) }}
+    {{ field("LinkedIn", "linkedin_url", val("linkedin_url"), type="url", attrs={"maxlength": 500}, error=errs.linkedin_url) }}
+  </div>
+  <div class="ct-form-row">
+    {{ field("School", "school", val("school"), attrs={"maxlength": 300}, error=errs.school) }}
+    {{ field("Location", "location", val("location"), attrs={"maxlength": 300}, error=errs.location) }}
+  </div>
+  {{ field("Shared ties", "shared_ties", val("shared_ties"), hint="What you have in common", attrs={"maxlength": 300}, error=errs.shared_ties) }}
+  <div class="ct-form-actions">
+    {{ button("Save", "primary", type="submit") }}
+    {{ button("Cancel", "tertiary", attrs={"data-close-dialog": ""}) }}
+  </div>
+</form>

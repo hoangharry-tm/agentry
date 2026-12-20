@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% from "_macros.html" import filter_field, checkbox, empty with context %}
+{% block title %}Graph{% endblock %}
+{% block page_scripts %}
+  <script src="{{ asset('vendor/d3/d3-dispatch.min.js') }}" defer></script>
+  <script src="{{ asset('vendor/d3/d3-quadtree.min.js') }}" defer></script>
+  <script src="{{ asset('vendor/d3/d3-timer.min.js') }}" defer></script>
+  <script src="{{ asset('vendor/d3/d3-force.min.js') }}" defer></script>
+{% endblock %}
+{% block main %}
+{% set focus_node = data.nodes|selectattr("id", "equalto", data.focus)|first %}
+<header class="page-head">
+  <div class="page-title">
+    <h1>Connection graph</h1>
+    <p id="page-sub" class="page-sub">{% if focus_node %}Around {{ focus_node.label }} · {{ data.nodes|length }} node{{ '' if data.nodes|length == 1 else 's' }}, {{ data.edges|length }} connection{{ '' if data.edges|length == 1 else 's' }}{% else %}No data yet{% endif %}</p>
+  </div>
+  <div class="page-actions">
+    {% if data.focus != 'me' %}<a class="btn secondary" href="/graph">Back to me</a>{% endif %}
+  </div>
+</header>
+<div class="graph-page" data-view="graph">
+  <aside class="graph-rail" aria-label="Graph filters">
+    {% set nact = (1 if f.types|length < 3 else 0) + (1 if f.stage else 0) + (1 if f.warmth else 0) + (1 if f.since else 0) + (1 if f.hops != '2' else 0) %}
+    <details class="graph-details" open>
+    <summary>Filters<span data-count>{% if nact %} ({{ nact }} active){% endif %}</span></summary>
+    <form id="graph-filters" class="filters graph-filters" method="get" action="/graph" aria-label="Filter the graph">
+      <input type="hidden" name="focus" value="{{ f.focus }}">
+      <fieldset class="graph-types">
+        <legend>Show</legend>
+        {% for t in type_options %}{{ checkbox(t|capitalize ~ 's' if t != 'company' else 'Companies', "types", checked=(t in f.types), value=t) }}{% endfor %}
+      </fieldset>
+      {{ filter_field("Hops", "hops", f.hops, options=[("1", "1 hop"), ("2", "2 hops")], any=None) }}
+      {{ filter_field("Stage", "stage", f.stage, options=stages, any="Any") }}
+      {{ filter_field("Warmth", "warmth", f.warmth, options=warmths, any="Any") }}
+      {{ filter_field("Last touch", "since", f.since, options=since_options, any="Any time") }}
+      <div class="graph-filter-actions">
+        <button class="btn secondary filter-submit" type="submit">Apply</button>
+        <a class="btn tertiary" href="/graph?focus={{ f.focus }}">Reset</a>
+      </div>
+    </form>
+    </details>
+    <p class="graph-legend" aria-hidden="true">
+      <span><svg viewBox="0 0 16 16" class="graph-ico"><circle cx="8" cy="8" r="5"/></svg> Contact</span>
+      <span><svg viewBox="0 0 16 16" class="graph-ico"><rect x="3" y="3" width="10" height="10" rx="2"/></svg> Company</span>
+      <span><svg viewBox="0 0 16 16" class="graph-ico"><path d="M8 2.5 13.5 8 8 13.5 2.5 8z"/></svg> Job</span>
+      <span><svg viewBox="0 0 24 16" class="graph-ico-edge e-intro"><path d="M1 8h22"/></svg> Introduced / referred by (solid, blue)</span>
+      <span><svg viewBox="0 0 24 16" class="graph-ico-edge e-reports"><path d="M1 8h22"/></svg> Reports to (long dash, orange)</span>
+      <span><svg viewBox="0 0 24 16" class="graph-ico-edge e-touch"><path d="M1 8h22"/></svg> In touch (solid, grey)</span>
+      <span><svg viewBox="0 0 24 16" class="graph-ico-edge e-works"><path d="M1 8h22"/></svg> Works at / posted by (dotted, grey)</span>
+      <span><svg viewBox="0 0 24 16" class="graph-ico-edge e-other"><path d="M1 8h22"/></svg> Knows / colleague / classmate (short dash, teal)</span>
+      <span><svg viewBox="0 0 24 16" class="graph-ico-inferred"><path d="M1 8h22"/></svg> Inferred link (faded)</span>
+    </p>
+  </aside>
+
+  <co-graph class="graph-main" id="graph" data-form="graph-filters" data-focus="{{ data.focus }}" data-hops="{{ data.hops }}"
+            data-limit="{{ p.limit }}">
+    <div class="graph-tools" role="toolbar" aria-label="Graph view">
+      <div class="graph-seg" role="group" aria-label="View">
+        <button type="button" class="graph-seg-btn" data-view-btn="graph" aria-pressed="true">Graph</button>
+        <button type="button" class="graph-seg-btn" data-view-btn="list" aria-pressed="false">List</button>
+      </div>
+      <div class="graph-zoom" role="group" aria-label="Zoom">
+        <button type="button" class="btn tertiary sm" data-zoom="out" aria-label="Zoom out" title="Zoom out (-)">−</button>
+        <button type="button" class="btn tertiary sm" data-zoom="fit" aria-label="Fit to view" title="Fit (0)">Fit</button>
+        <button type="button" class="btn tertiary sm" data-zoom="in" aria-label="Zoom in" title="Zoom in (+)">+</button>
+      </div>
+      <p class="graph-status" role="status" data-ref="status">{% if data.truncated %}Showing the strongest connections only.{% endif %}</p>
+    </div>
+    <div class="graph-body">
+      <div class="graph-stage" data-ref="stage" tabindex="-1"></div>
+      <aside class="graph-inspector" data-ref="inspector" aria-label="Selected node" aria-live="polite">
+        <p class="graph-hint">Select a node to see its connections. <kbd>j</kbd>/<kbd>k</kbd> move between neighbours, <kbd>Enter</kbd> re-centres, <kbd>p</kbd> finds a warm path, <kbd>l</kbd> toggles the list.</p>
+      </aside>
+    </div>
+  </co-graph>
+
+  <section class="graph-list" aria-label="Nodes in this graph">
+    <p class="graph-note" data-ref="note"{% if not data.truncated %} hidden{% endif %}>Showing the strongest connections only.</p>
+    <div data-empty{% if rows|length > 1 %} hidden{% endif %}>{{ empty("No connections to show", "Nothing matches these filters yet, or there is no data around this node.", "/graph", "Reset filters") }}</div>
+    <div class="dt-wrap table-region">
+    <table class="dt table-stack graph-table">
+      <caption class="sr-only">Nodes around {{ focus_node.label if focus_node else 'you' }}</caption>
+      <thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col" class="num">Hop</th><th scope="col">Stage</th><th scope="col">Warmth</th><th scope="col">Connected by</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody id="graph-rows">
+      {% for n in rows %}
+        <tr>
+          <td class="cell-primary"><a href="{{ n.href }}">{{ n.label }}</a>{% if n.sub %}<span class="muted small"> · {{ n.sub }}</span>{% endif %}</td>
+          <td data-label="Type">{{ n.type }}</td>
+          <td class="num" data-label="Hop">{{ n.hop }}</td>
+          <td data-label="Stage">{{ n.stage|label if n.stage else "—" }}</td>
+          <td data-label="Warmth">{{ n.warmth or "—" }}</td>
+          <td class="small clamp-2" data-label="Via">{{ n.via|join("; ") if n.via else "—" }}</td>
+          <td>{% if n.id != 'me' and n.id != data.focus %}<a class="small" href="/graph?focus={{ n.id }}&amp;hops={{ data.hops }}">Focus</a>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

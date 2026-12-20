@@ -1,0 +1,10 @@
+# key = value  (applied with: hermes -p <profile> config set key value)
+agent.reasoning_effort = high
+# Kanban in chat: managers hand off up (career-exec) or sideways (defined handoffs) with kanban_create from
+# their Discord channel too, not only inside dispatched card runs. Rules: _shared/OPERATING_RULES.md 'How work moves'.
+platform_toolsets.discord = ["hermes-discord", "kanban"]
+platform_toolsets.cli = ["hermes-cli", "kanban"]
+
+# Token diet: hide skills this role never uses (they cost index tokens in every prompt + skill_view loads).
+# Hub/local skills in use (one-three-one-rule, blogwatcher, memento-flashcards, careerdb, discord-thread-naming) stay enabled.
+skills.disabled = ["claude-code", "codex", "computer-use", "ascii-video", "baoyu-infographic", "claude-design", "manim-video", "p5js", "popular-web-designs", "songwriting-and-ai-music", "obsidian", "product-price-monitor", "teams-meeting-pipeline", "maps", "xurl", "dogfood", "requesting-code-review", "simplify-code", "spike", "systematic-debugging", "test-driven-development", "competitor-news-monitor", "grounded-citations", "document-to-action-items", "architecture-diagram", "humanizer", "sdlc-review", "email-inbox-triage", "himalaya", "google-workspace", "microsoft-office", "pdf", "meeting-action-items", "weekly-review-planning", "github", "hermes-agent", "job-apply", "public-writing"]

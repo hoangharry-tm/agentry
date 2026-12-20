@@ -1,0 +1,44 @@
+{#- Task detail panel. Used two ways: included inside ops.html's #drawer host (mode "panel") and returned alone by
+    GET /ops/task/{id} for an htmx swap. Markup contract in design/components.md (Drawer). -#}
+{% from "_macros.html" import drawer, badge, empty with context %}
+{% set t = task.t %}
+{% call drawer("task-panel", t.title, "/ops", subtitle=(t.id ~ " · " ~ (t.assignee or "unassigned")), mode="panel") %}
+  <div class="drawer-meta">
+    {{ badge(t.status) }}
+    {% if t.block_kind %}{% if t.status != "blocked" %}{{ badge("blocked", "negative") }}{% endif %}<span class="muted small">{{ t.block_kind }}</span>{% endif %}
+    <span class="muted small">created {{ t.created_at|ago }}{% if t.created_by %} by {{ t.created_by }}{% endif %}</span>
+  </div>
+  {% if t.last_failure_error %}<p class="drawer-fail" role="note"><b>Last failure</b> {{ t.last_failure_error[:400] }}</p>{% endif %}
+
+  {% if t.body %}<section class="drawer-sec"><h3 class="eyebrow">Brief</h3><pre class="body">{{ t.body }}</pre></section>{% endif %}
+  {% if t.result %}<section class="drawer-sec"><h3 class="eyebrow">Result</h3><pre class="body">{{ t.result }}</pre></section>{% endif %}
+
+  <section class="drawer-sec"><h3 class="eyebrow">Comments <span class="tnum">{{ task.comments|length }}</span></h3>
+    {% for c in task.comments %}
+    <div class="dl-item"><p class="dl-head"><b>{{ c.author }}</b> <span class="muted small">{{ c.created_at|ago }}</span></p><p class="dl-text">{{ c.body }}</p></div>
+    {% else %}<p class="muted small">No comments.</p>{% endfor %}
+  </section>
+
+  <section class="drawer-sec"><h3 class="eyebrow">Runs <span class="tnum">{{ task.runs|length }}</span></h3>
+    {% for r in task.runs %}
+    <div class="dl-item">
+      <p class="dl-head"><span class="num">#{{ r.id }}</span> {{ badge(r.status) }}{% if r.outcome %} <span class="muted small">{{ r.outcome }}</span>{% endif %}{% if r.profile %} <span class="muted small">{{ r.profile }}</span>{% endif %}</p>
+      <p class="muted small num">{{ r.started_at|dtfmt }} · {{ r.duration|duration }}</p>
+      {% if r.error %}<p class="over small">{{ r.error[:300] }}</p>{% endif %}
+      {% if r.summary %}<p class="dl-text">{{ r.summary[:300] }}</p>{% endif %}
+    </div>
+    {% else %}<p class="muted small">No runs yet.</p>{% endfor %}
+  </section>
+
+  <section class="drawer-sec"><h3 class="eyebrow">Attachments <span class="tnum">{{ task.attachments|length }}</span></h3>
+    {% for a in task.attachments %}<p class="dl-text">{{ a.filename }} <span class="muted small num">{{ a.content_type or '' }} · {{ a.size }} B{% if a.uploaded_by %} · {{ a.uploaded_by }}{% endif %}</span></p>
+    {% else %}<p class="muted small">No attachments.</p>{% endfor %}
+  </section>
+
+  {% if task.parents or task.children %}
+  <section class="drawer-sec"><h3 class="eyebrow">Linked tasks</h3>
+    {% for p in task.parents %}<p class="dl-text"><span class="muted small">parent</span> <a href="{{ qurl('/ops', {}, task=p.id) }}">{{ p.title }}</a></p>{% endfor %}
+    {% for p in task.children %}<p class="dl-text"><span class="muted small">child</span> <a href="{{ qurl('/ops', {}, task=p.id) }}">{{ p.title }}</a></p>{% endfor %}
+  </section>
+  {% endif %}
+{% endcall %}

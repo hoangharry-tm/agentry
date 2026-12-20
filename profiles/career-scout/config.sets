@@ -1,0 +1,20 @@
+# key = value  (applied with: hermes -p <profile> config set key value)
+agent.reasoning_effort = high
+# Kanban in chat: managers hand off up (career-exec) or sideways (defined handoffs) with kanban_create from
+# their Discord channel too, not only inside dispatched card runs. Rules: _shared/OPERATING_RULES.md 'How work moves'.
+platform_toolsets.discord = ["hermes-discord", "kanban"]
+platform_toolsets.cli = ["hermes-cli", "kanban"]
+browser.user_data_dir = /home/hermes/.hermes/profiles/career-scout/chrome-profile
+# Multi-step application forms: keep the browser (and its login session) alive between agent steps for 5 min, not 2.
+browser.inactivity_timeout = 300
+# Self-improvement review off here: this profile ingests untrusted job postings unattended (persistent-injection risk).
+auxiliary.background_review.enabled = false
+
+# Token diet: hide skills this role never uses (they cost index tokens in every prompt + skill_view loads).
+# Hub/local skills in use (one-three-one-rule, blogwatcher, memento-flashcards, careerdb, discord-thread-naming) stay enabled.
+skills.disabled = ["claude-code", "codex", "computer-use", "ascii-video", "baoyu-infographic", "claude-design", "manim-video", "p5js", "popular-web-designs", "songwriting-and-ai-music", "obsidian", "product-price-monitor", "teams-meeting-pipeline", "maps", "xurl", "dogfood", "requesting-code-review", "simplify-code", "spike", "systematic-debugging", "test-driven-development", "competitor-news-monitor", "grounded-citations", "document-to-action-items", "architecture-diagram", "humanizer", "sdlc-review", "youtube-content", "google-workspace", "microsoft-office", "pdf", "meeting-action-items", "weekly-review-planning", "arxiv", "codebase-inspection", "github", "hermes-agent", "resume-craft", "portfolio-strategy", "public-writing"]
+
+# internship-scout plugin: default boards for internship_search (empty made board-less searches fail, Flightlog
+# 2026-12-07). Generated from tools/job-ingest/watchlist.json (greenhouse/lever/ashby, not disabled); regenerate when
+# that file changes. Workday isn't supported by the plugin (job-ingest + the Mac pull cover it).
+plugins.entries.internship-scout.settings.watchlist = ["greenhouse:faire", "greenhouse:databricks", "greenhouse:stripe", "greenhouse:anthropic", "greenhouse:affirm", "greenhouse:airbnb", "greenhouse:asana", "greenhouse:coinbase", "greenhouse:figma", "greenhouse:reddit", "greenhouse:pinterest", "greenhouse:cloudflare", "greenhouse:datadog", "greenhouse:mongodb", "greenhouse:twilio", "greenhouse:elastic", "greenhouse:okta", "greenhouse:samsara", "greenhouse:gitlab", "greenhouse:lyft", "greenhouse:instacart", "greenhouse:robinhood", "greenhouse:brex", "greenhouse:scaleai", "greenhouse:roblox", "greenhouse:hootsuite", "greenhouse:tailscale", "greenhouse:geotab", "greenhouse:discord", "greenhouse:mozilla", "greenhouse:toast", "greenhouse:gusto", "greenhouse:carta", "greenhouse:waymo", "greenhouse:rubrik", "greenhouse:verkada", "greenhouse:hubspotjobs", "greenhouse:grafanalabs", "greenhouse:pagerduty", "greenhouse:opentable", "greenhouse:dropbox", "greenhouse:mixpanel", "lever:spotify", "lever:palantir", "lever:wattpad", "ashby:cohere", "ashby:wealthsimple", "ashby:1password", "ashby:openai", "ashby:notion", "ashby:ramp", "ashby:jobber", "ashby:lightspeed", "ashby:koho", "ashby:vanta", "ashby:cursor", "ashby:perplexity", "ashby:harvey", "ashby:sierra"]

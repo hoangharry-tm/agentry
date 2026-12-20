@@ -1,0 +1,8 @@
+{
+  "name": "careerops-devtools",
+  "private": true,
+  "description": "Dev-only browser tooling for Career Ops UI work (never deployed)",
+  "dependencies": {
+    "@playwright/cli": "0.1.25"
+  }
+}

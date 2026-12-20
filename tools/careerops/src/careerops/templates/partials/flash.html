@@ -1,0 +1,2 @@
+{% from "_macros.html" import icon with context %}
+<div class="flash {{ 'ok' if result.ok else 'err' }}" role="{{ 'status' if result.ok else 'alert' }}">{{ icon('check' if result.ok else 'alert') }}<span>{{ result.message }}</span></div>

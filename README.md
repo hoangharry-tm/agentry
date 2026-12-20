@@ -102,9 +102,9 @@ The server holds **no source of truth**. Everything — personas, config, skills
 
 ## What's in this repo
 
-The engineering that makes the system safe and reproducible — extracted from the private repo, with the agent personas, personal data, and app-specific verticals left out. Site-specific values (IPs, channel IDs, hostnames) are replaced with `<PLACEHOLDER>` / `REPLACE_WITH_*` tokens, so nothing here points at a live host.
+The real code behind the system: the infrastructure that keeps it safe and reproducible, the agent personas, and the first team built on top of it — a job-search team with its own CRM dashboard. Every personal detail is stripped: names, IDs, addresses, hostnames and secret layout are removed or replaced with `<PLACEHOLDER>` / `REPLACE_WITH_*` tokens, and the actual data lives in databases that are never committed. The demo data in tests and screenshots is synthetic (famous computer scientists stand in as contacts).
 
-**`tools/` — operational Python, with tests**
+**`tools/` — platform tools, with tests**
 - `quota-governor/` — tiers every agent's model by usage (strong models while quota is healthy, cheaper fallback providers as it climbs) with hysteresis so it doesn't flap; policy is declarative in `tiers.json`.
 - `apply-sets/` — diff-based config applier: computes the delta between desired and live config and applies only the changed keys; also syncs shared skills.
 - `ops-health/` — gateway / Docker / task-queue health probe that posts to the alerts channel.
@@ -125,6 +125,17 @@ The engineering that makes the system safe and reproducible — extracted from t
 
 **`docker/sandbox/Dockerfile`** — the per-task sandbox image the agent's tools run inside.
 
+**`profiles/` — the agent personas & policy**
+- One `SOUL.md` per role (HQ chief-of-staff, the team executive, each manager) plus a shared `OPERATING_RULES.md`, and per-profile `config.sets` — the actual security policy as code: manual approvals, dangerous-command deny-lists, telemetry off, secret redaction on. These are the prompts *and* the guardrails that define each agent.
+
+**`tools/careerops/` — the team's dashboard** (FastAPI · Jinja2 · HTMX, ~120 source files with tests)
+- A private CRM/ops view of the job-search team: contacts, companies, jobs, an activity feed, a relationship graph, and live SSE updates. Served **tailnet-only over a unix socket** (never a public port) and gated on the mesh identity header; it reads the shared database read-only and writes only through the CLI. The `design/` iteration history and screenshots are left out — app code only.
+
+**job-search team tooling** (`tools/careerdb`, `tools/job-ingest`, `tools/mailbox-ingest`, `skills/`)
+- `careerdb` — a small CLI wrapping the SQLite schema so cheap models never write raw SQL.
+- `job-ingest` — pulls and dedupes postings from ATS boards (Greenhouse / Lever / Ashby / Workday JSON); synthetic fixtures included.
+- `mailbox-ingest` — classifies job-related email with SPF/DKIM-style spoof checks to surface verification codes to the sandboxed scout, nothing more.
+
 ---
 
 ## What I took from building it
@@ -133,4 +144,4 @@ The engineering that makes the system safe and reproducible — extracted from t
 - **Infrastructure-as-code makes security reviewable.** When the whole system is a git repo, "what changed and why" is a diff, and "rebuild it clean" is a script.
 - **Operate it like a service.** Daily use, tested restores, and cost controls are what separate a demo from something you actually rely on.
 
-*This repo ships the infrastructure and platform engineering (above). The agent personas, any personal data, and the app-specific verticals stay in a private repo, and every operational specific — addresses, hostnames, identifiers, secret layout — is intentionally omitted or replaced with a placeholder.*
+*The agent runtime is Nous Research's Hermes Agent; everything here is what I built around it. The actual databases — real contacts, applications, messages — are never committed; only code, config, and synthetic test data are. Every operational specific (addresses, hostnames, identifiers, secret layout) is stripped or replaced with a placeholder.*

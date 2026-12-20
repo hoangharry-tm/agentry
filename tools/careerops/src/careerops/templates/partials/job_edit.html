@@ -1,0 +1,14 @@
+{#- Edit-drawer body for a job (GET /jobs/<id>/edit). Posts to /jobs/<id>/edit; the drawer closes + toasts on success. -#}
+{% from "_macros.html" import select_field, field, textarea_field, button with context %}
+<form class="drawer-form" hx-post="/jobs/{{ j.id }}/edit" hx-target="#job-edit-flash" hx-swap="innerHTML">
+  <p class="muted small">{{ j.title }} at {{ j.company }}. Current status: <b>{{ j.status|label }}</b>.</p>
+  {{ select_field("Change status", "status", [("", "Keep " ~ (j.status|label))] + ui_statuses|list, value="", hint="Applying, packages and approvals are done by agents and Discord.") }}
+  {{ field("Status note", "note", "", hint="Optional. Recorded with the status change.", attrs={"maxlength": 300}) }}
+  {{ textarea_field("Notes", "notes", j.notes or "", rows=6, attrs={"maxlength": 5000}) }}
+  <input type="hidden" name="o_notes" value="{{ j.notes or '' }}">
+  <div id="job-edit-flash" class="flashbox" role="status"></div>
+  <div class="drawer-actions">
+    {{ button("Save changes", "primary", type="submit") }}
+    {{ button("Cancel", "secondary", attrs={"data-close-dialog": ""}) }}
+  </div>
+</form>

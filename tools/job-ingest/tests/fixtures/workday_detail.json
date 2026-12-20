@@ -1,0 +1,13 @@
+{
+ "jobPostingInfo": {
+  "location": "Calgary, Alberta",
+  "additionalLocations": [
+   "Austin, Texas"
+  ],
+  "country": {
+   "descriptor": "Canada"
+  },
+  "startDate": "2026-11-20",
+  "jobDescription": "<p>Build <b>data</b> pipelines.&nbsp;Python required.</p><script>alert(1)</script>"
+ }
+}

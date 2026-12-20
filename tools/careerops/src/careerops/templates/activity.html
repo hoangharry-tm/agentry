@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import live, filter_bar, filter_field, empty, cond_field, view_bar with context %}
+{% block title %}Activity{% endblock %}
+{% block main %}
+<header class="page-head">
+  <div class="page-title"><h1>Activity</h1><p id="page-sub" class="page-sub">{{ data["items"]|length }} recent events from agents and you{% if described %} · {{ described }}{% endif %}</p></div>
+</header>
+<details class="filterbar" {{ 'open' if state.active }}>
+  <summary><span>Filters</span>{% if state.count %}<span class="filter-count num">{{ state.count }}</span>{% endif %}</summary>
+{% call filter_bar("/activity", "Filter activity", reset="/activity", oob="#page-sub,#view-bar") %}
+  {{ filter_field("Search", "q", state.q, type="search", bare=True, grow=True, placeholder="Search, or try actor:career-scout -action:update", attrs={"data-filter-q": "", "aria-keyshortcuts": "/"}) }}
+  {{ cond_field(spec.get("source"), state, counts) }}
+  {{ cond_field(spec.get("actor"), state, counts) }}
+  {{ cond_field(spec.get("entity"), state, counts) }}
+  {{ cond_field(spec.get("action"), state, counts) }}
+  {{ cond_field(spec.get("since"), state) }}
+{% endcall %}
+</details>
+{{ view_bar("activity", "/activity", state, chips, params, page_query, saved_views("activity", params), add_fields, counts=counts) }}
+{% block live %}
+<div id="live" {{ live(["activity"]) }}>
+  {% set days = group_days(data["items"], "ts") %}
+  <div class="feed-days" data-rows>
+  {% for g in days %}
+  <section class="feed-day" aria-labelledby="fd-{{ loop.index }}">
+    <h2 class="feed-day-h" id="fd-{{ loop.index }}">{% if g.iso %}<time datetime="{{ g.iso }}">{{ g.label }}</time>{% else %}{{ g.label }}{% endif %} <span class="feed-day-n">{{ g.entries|length }}</span></h2>
+    <ol class="feed" aria-label="Activity on {{ g.label }}">
+      {% for e in g.entries %}
+      <li data-row tabindex="-1" class="{{ 'mine' if e.actor == 'operator-dashboard' }}"><span class="when num" title="{{ e.ts }}">{{ e.ts|clock or (e.ts|ago) }}</span>
+        <span class="src s-{{ e.source }}">{{ e.source }}</span>
+        <span><b>{{ e.actor }}</b> {% if e.href %}<a href="{{ e.href }}">{% endif %}{% for t, strong in e.segments %}{% if strong %}<strong>{{ t }}</strong>{% else %}{{ t }}{% endif %}{% endfor %}{% if e.href %}</a>{% endif %}</span></li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% else %}{{ empty("Nothing yet", "Agent and dashboard changes show up here as they happen.") }}{% endfor %}
+  </div>
+</div>
+{% endblock %}
+{% endblock %}

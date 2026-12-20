@@ -1,0 +1,51 @@
+{#- Compact "Log an interaction" composer. Context: c (id), channels, stages, job_options, v (values dict), errs (field->msg), open_ (bool). -#}
+{% from "_macros.html" import field, select_field, textarea_field, button with context %}
+{% set v = v or {} %}{% set errs = errs or {} %}
+{#- Outbound with no next date: pre-fill +7 business days (default_next); features/contact.js keeps it in sync with the direction. -#}
+{% set next_default = default_next or '' %}
+{% set next_val = v.next_action_date if 'next_action_date' in v else (next_default if (v.direction or 'out') == 'out' else '') %}
+<details id="log" class="ct-composer" data-composer{{ ' open' if open_ else '' }}>
+  <summary class="ct-composer-sum"><span class="ct-composer-prompt">Log an interaction…</span></summary>
+  <form class="ct-composer-form" hx-post="/contacts/{{ c.id }}/interaction" hx-target="#log" hx-swap="outerHTML" hx-sync="this:drop" data-opt="insert" data-opt-template="#tpl-log-entry" data-opt-into="#log-pending" data-next-default="{{ next_default }}">
+    <input type="hidden" name="ui" value="composer">
+    {% if errs._form %}<p class="field-error ct-form-error" role="alert">{{ errs._form }}</p>{% endif %}
+    <fieldset class="ct-seg-group">
+      <legend class="field-label">Channel</legend>
+      <div class="ct-segs" role="radiogroup">
+        {% for ch in channels %}<label class="ct-radio"><input type="radio" name="channel" value="{{ ch }}"{{ ' checked' if (v.channel or 'email') == ch }}><span>{{ ch|label }}</span></label>{% endfor %}
+      </div>
+    </fieldset>
+    <fieldset class="ct-seg-group">
+      <legend class="field-label">Direction</legend>
+      <div class="ct-segs" role="radiogroup">
+        <label class="ct-radio"><input type="radio" name="direction" value="out"{{ ' checked' if (v.direction or 'out') == 'out' }}><span>I reached out</span></label>
+        <label class="ct-radio"><input type="radio" name="direction" value="in"{{ ' checked' if v.direction == 'in' }}><span>They reached me</span></label>
+      </div>
+    </fieldset>
+    <div class="ct-intro" data-intro hidden>
+      <label class="field-label" for="cp-intro">Intro request to copy</label>
+      <textarea id="cp-intro" class="input" rows="4" readonly data-intro-text></textarea>
+      <div class="ct-form-actions">{{ button("Copy text", "secondary", size="sm", attrs={"data-copy": "", "data-intro-copy": ""}) }}</div>
+    </div>
+    {{ textarea_field("Summary", "summary", v.summary, rows=3, required=True, id="cp-summary", error=errs.summary, attrs={"maxlength": 2000, "placeholder": "What happened?"}) }}
+    <div class="ct-form-row">
+      {{ field("Date", "at", v.at, type="date", id="cp-at", hint="Blank means now", error=errs.at) }}
+      {{ select_field("Job", "job", job_options, value=(v.job|int if v.job else ""), id="cp-job", hint="Optional", error=errs.job) }}
+    </div>
+    <details class="ct-more">
+      <summary>Stage and next action</summary>
+      <div class="ct-form-row">
+        {{ select_field("Set stage", "stage", stage_options, value=v.stage or "", id="cp-stage", error=errs.stage) }}
+        {{ field("Outcome", "outcome", v.outcome, id="cp-outcome", attrs={"maxlength": 300}, error=errs.outcome) }}
+      </div>
+      <div class="ct-form-row">
+        {{ field("Next action", "next_action", v.next_action, id="cp-next", attrs={"maxlength": 300}, error=errs.next_action) }}
+        {{ field("Next action date", "next_action_date", next_val, type="date", chips=True, id="cp-next-date", error=errs.next_action_date, hint="Outbound messages default to 7 business days") }}
+      </div>
+    </details>
+    <p class="ct-next-hint small muted" data-next-hint{% if not next_val %} hidden{% endif %}>Follow-up set for <span class="num" data-next-hint-date>{{ next_val }}</span> (change it under Stage and next action).</p>
+    <div class="ct-form-actions">
+      {{ button("Log interaction", "primary", type="submit") }}
+    </div>
+  </form>
+</details>

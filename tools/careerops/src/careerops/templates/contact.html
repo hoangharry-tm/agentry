@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+{% from "_macros.html" import live, badge, changed, icon, button, select_field, field, meter with context %}
+{% set c = d.c %}
+{%- set glyphs = {"email": "mail", "call": "phone", "linkedin": "message", "coffee_chat": "calendar", "event": "calendar", "other": "note"} -%}
+{% block title %}{{ c.name }}{% endblock %}
+{% block main %}
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/contacts">Contacts</a><span aria-hidden="true">/</span><span class="truncate" aria-current="page">{{ c.name }}</span></nav>
+<div id="flash" class="flashbox" role="status"></div>
+{% block live %}
+<div id="live" {{ live(["contact-" ~ c.id, "drafts"]) }}>
+  <header class="page-head ct-head">
+    <div class="page-title">
+      <h1 class="vt-title"><span class="clamp-2" title="{{ c.name }}">{{ c.name }}</span></h1>
+      <p class="page-sub ct-sub clamp-2">
+        {%- if d.title_clean %}<span>{{ d.title_clean }}</span>{% endif -%}
+        {%- if c.company_id %}{% if d.title_clean %}<span class="ct-sep" aria-hidden="true">at</span>{% endif %}<a href="/companies/{{ c.company_id }}">{{ c.company }}</a>{% endif -%}
+        {%- if c.school %}<span class="ct-dot" aria-hidden="true">·</span><span>{{ c.school }}</span>{% endif -%}
+        {%- if c.location %}<span class="ct-dot" aria-hidden="true">·</span><span>{{ c.location }}</span>{% endif -%}
+      </p>
+      <div class="ct-chips">
+        <button type="button" class="ct-chip ct-a-stage" popovertarget="pop-stage" aria-label="Stage: {{ c.stage|label }}. Change stage">{{ badge(c.stage) }}{{ icon('chevron-right') }}</button>
+        <button type="button" class="ct-chip ct-a-warmth" popovertarget="pop-warmth" aria-label="Warmth: {{ c.warmth }}. Change warmth">{{ badge(c.warmth, loud=(c.warmth == 'hot')) }}{{ icon('chevron-right') }}</button>
+        {% if c.type and c.type|label|lower not in (d.title_clean or '')|lower %}<span class="ct-type">{{ c.type|label }}</span>{% endif %}
+        <a class="ct-type ct-str-chip" href="#relationship" aria-label="Relationship strength {{ strength }} of 100, {{ bucket }}. Jump to relationship"><span class="num">{{ strength }}</span> {{ bucket }}</a>
+      </div>
+    </div>
+    <div class="page-actions ct-actions" role="group" aria-label="Quick actions">
+      {{ button("Log interaction", "secondary", href="#log", attrs={"data-open-details": "log"}) }}
+      {% if c.email %}{{ button("Email", "secondary", href="mailto:" ~ c.email) }}{% endif %}
+      {% if c.linkedin_url %}{{ button("LinkedIn", "secondary", href=c.linkedin_url, attrs={"target": "_blank", "rel": "noreferrer noopener"}) }}{% endif %}
+      {{ button("Edit", "tertiary", attrs={"data-edit": "/contacts/" ~ c.id ~ "/edit", "data-edit-title": "Edit " ~ c.name}) }}
+    </div>
+
+    <div id="pop-stage" popover class="ct-pop" role="dialog" aria-label="Change stage">
+      <form hx-post="/contacts/{{ c.id }}/edit" hx-target="#flash" hx-swap="innerHTML" hx-sync="this:drop" data-opt="set" data-opt-field="stage" data-opt-target=".ct-a-stage .badge">
+        <input type="hidden" name="o_stage" value="{{ c.stage }}">
+        {{ select_field("Stage", "stage", stages, value=c.stage, id="pp-stage", required=True) }}
+        <div class="ct-form-actions">{{ button("Save", "primary", type="submit") }}</div>
+      </form>
+    </div>
+    <div id="pop-warmth" popover class="ct-pop" role="dialog" aria-label="Change warmth">
+      <form hx-post="/contacts/{{ c.id }}/edit" hx-target="#flash" hx-swap="innerHTML" hx-sync="this:drop" data-opt="set" data-opt-field="warmth" data-opt-target=".ct-a-warmth .badge">
+        <input type="hidden" name="o_warmth" value="{{ c.warmth }}">
+        {{ select_field("Warmth", "warmth", warmths, value=c.warmth, id="pp-warmth", required=True) }}
+        <div class="ct-form-actions">{{ button("Save", "primary", type="submit") }}</div>
+      </form>
+    </div>
+  </header>
+
+  {% if duplicates %}
+  <div class="banner ct-dup" data-tone="warning" role="status">{{ icon('alert') }}<span>Possible duplicate: {% for x in duplicates %}<a href="/contacts/{{ x.id }}">{{ x.name }}{% if x.company %} at {{ x.company }}{% endif %}</a> ({{ x.reason }}){{ ", " if not loop.last }}{% endfor %}. Open it to compare.</span></div>
+  {% endif %}
+
+  <nav class="ct-tabs" aria-label="Sections">
+    <a href="#relationship">Relationship</a><a href="#connections">Connections</a><a href="#timeline">Timeline</a><a href="#about">Details</a>
+  </nav>
+
+  <div class="ct-grid">
+    <div class="ct-main sections">
+      <section id="follow" class="section ct-follow" aria-labelledby="fu-h">
+        <div class="section-head"><h2 id="fu-h">Follow up</h2></div>
+        <div class="card ct-follow-card">
+          <div class="ct-status" role="group" aria-label="Touch and next action">
+            <div class="ct-last" data-tone="{{ d.touch.tone }}">
+              <span class="ct-k">Last touch</span>
+              <span class="ct-v">{{ d.touch.text }}</span>
+            </div>
+            <div class="ct-next" data-tone="{{ d.next.tone if d.next and c.next_action_date else 'neutral' }}">
+              <span class="ct-k">Next action</span>
+              {% if c.next_action or c.next_action_date %}
+              <span class="ct-v">{{ d.next_label or 'Follow up' }}{% if c.next_action_date %} <span class="ct-when">· <span class="num">{{ c.next_action_date }}</span>{% if d.next %} ({{ d.next.text }}){% endif %}</span>{% endif %}</span>
+              <form class="ct-next-act" hx-post="/contacts/{{ c.id }}/next" hx-target="#flash" hx-swap="innerHTML" hx-sync="this:drop" data-opt="remove" data-opt-when="op:done" data-opt-target=".ct-next > :is(.ct-v, .ct-next-act)">
+                <input type="hidden" name="o_next_action" value="{{ c.next_action or '' }}"><input type="hidden" name="o_next_action_date" value="{{ c.next_action_date or '' }}">
+                {{ button("Done", "secondary", type="submit", size="sm", attrs={"name": "op", "value": "done"}) }}
+                {{ button("Snooze +3d", "tertiary", type="submit", size="sm", attrs={"name": "op", "value": "snooze_3"}) }}
+                {{ button("+1w", "tertiary", type="submit", size="sm", attrs={"name": "op", "value": "snooze_7"}) }}
+                {{ button("Edit", "tertiary", size="sm", attrs={"popovertarget": "pop-next"}) }}
+              </form>
+              {% else %}
+              <span class="ct-v muted">None set</span>
+              {{ button("Set next action", "tertiary", size="sm", attrs={"popovertarget": "pop-next"}) }}
+              {% endif %}
+            </div>
+            <div id="pop-next" popover class="ct-pop ct-pop-wide" role="dialog" aria-label="Edit next action">
+              <form hx-post="/contacts/{{ c.id }}/edit" hx-target="#flash" hx-swap="innerHTML">
+                <input type="hidden" name="o_next_action" value="{{ c.next_action or '' }}"><input type="hidden" name="o_next_action_date" value="{{ c.next_action_date or '' }}">
+                {{ field("Next action", "next_action", c.next_action, id="pp-next", attrs={"maxlength": 300}) }}
+                {{ field("Date", "next_action_date", c.next_action_date, type="date", chips=True, id="pp-next-date") }}
+                <div class="ct-form-actions">{{ button("Save", "primary", type="submit") }}</div>
+              </form>
+            </div>
+          </div>
+          {% include "partials/contact_composer.html" %}
+        </div>
+      </section>
+
+      <section id="relationship" class="section ct-rel" aria-labelledby="rel-h">
+        <div class="section-head"><h2 id="rel-h">Relationship</h2></div>
+        <div class="card">
+          <div class="ct-rel-top">
+            <div class="ct-rel-cell"><span class="ct-k">Strength</span><span class="ct-rel-str">{{ meter(strength, 100, "Relationship strength") }}<span class="ct-bucket">{{ bucket }}</span></span></div>
+            <div class="ct-rel-cell"><span class="ct-k">Touches, last 12 months</span>{{ sparkline(monthly, "Touches per month", kind="bars", width=132, height=32)|replace("weeks", "months") }}</div>
+            <div class="ct-rel-cell" data-tone="{{ cadence.tone }}"><span class="ct-k">Keep in touch</span>
+              <span class="ct-cad-line"><span class="ct-v">{{ cadence.text }}</span>{% if cadence.due %}<span class="ct-when num">{{ cadence.due }}</span>{% endif %}</span>
+              <button type="button" class="ct-cad-btn" popovertarget="pop-cad" aria-label="Change keep-in-touch cadence, currently {{ 'never remind' if cadence_days == 0 else 'every ' ~ cadence_days ~ ' days' }}">{{ 'No reminder' if cadence_days == 0 else 'Every ' ~ cadence_days ~ ' days' }}{{ ' (default)' if cadence_own is none and cadence_days != 0 }}{{ icon('chevron-right') }}</button>
+            </div>
+          </div>
+          <div id="pop-cad" popover class="ct-sheet" role="dialog" aria-label="Keep in touch cadence">
+            <form hx-post="/contacts/{{ c.id }}/cadence" hx-target="#flash" hx-swap="innerHTML">
+              <h3 class="ct-pop-h">Keep in touch</h3>
+              {%- set cur = 'default' if cadence_own is none else ('never' if cadence_own == 0 else (cadence_own|string if cadence_own in [14, 30, 60, 90] else 'custom')) %}
+              <fieldset class="ct-seg-group"><legend class="sr-only">Cadence</legend>
+                <div class="ct-segs ct-segs-wrap" role="radiogroup">
+                  {% for val, text in [("default", "Default (" ~ ({'hot': 14, 'warm': 30}.get(c.warmth, 60)) ~ "d)"), ("14", "14d"), ("30", "30d"), ("60", "60d"), ("90", "90d"), ("custom", "Custom"), ("never", "Never")] %}<label class="ct-radio"><input type="radio" name="choice" value="{{ val }}"{{ ' checked' if cur == val }}><span>{{ text }}</span></label>{% endfor %}
+                </div>
+              </fieldset>
+              {{ field("Custom days", "custom", cadence_own if cur == 'custom' else '', type="number", id="cad-custom", attrs={"min": 1, "max": 3650, "inputmode": "numeric"}, hint="Used with Custom") }}
+              <div class="ct-form-actions">{{ button("Save", "primary", type="submit") }}</div>
+            </form>
+          </div>
+          <details class="ct-prep" open>
+            <summary>Prep for the next conversation</summary>
+            <div class="ct-prep-grid">
+              <div class="ct-prep-b"><h3 class="ct-prep-h eyebrow">Last interactions</h3>
+                {% for i in prep.recent %}<p class="ct-prep-i"><span class="clamp-2">{{ i.summary }}</span><span class="ct-prep-m">{{ i.at[5:10] }} · {{ i.channel|label }}, {{ 'sent' if i.direction == 'out' else 'received' }}</span></p>
+                {% else %}<p class="muted small">Nothing logged yet.</p>{% endfor %}
+              </div>
+              <div class="ct-prep-col">
+                <div class="ct-prep-b"><h3 class="ct-prep-h eyebrow">Open asks</h3>
+                  {% for a in prep.asks %}<p class="ct-prep-i"><span class="clamp-2">{{ a.text }}</span>{% if a.when %}<span class="ct-prep-m">due {{ a.when[5:10] }}</span>{% endif %}</p>
+                  {% else %}<p class="muted small">None open.</p>{% endfor %}
+                </div>
+                {% if prep.ties or prep.mutual_total %}
+                <div class="ct-prep-b"><h3 class="ct-prep-h eyebrow">Shared ties</h3>
+                  {% for t in prep.ties %}<p class="ct-prep-i"><span class="clamp-2">{{ t }}</span></p>{% endfor %}
+                  {% if prep.mutual_total %}<p class="ct-prep-i muted">{{ prep.mutual_total }} connection{{ '' if prep.mutual_total == 1 else 's' }} share mutual contacts with them.</p>{% endif %}
+                </div>
+                {% endif %}
+                {% if prep.local or c.timezone or c.location %}
+                <div class="ct-prep-b"><h3 class="ct-prep-h eyebrow">{{ "Their local time" if prep.local else "Based in" }}</h3>
+                  {% if prep.local %}<p class="ct-prep-i"><span><b class="num">{{ prep.local.time }}</b> <span class="muted">{{ prep.local.day }} · {{ prep.local.zone }}</span></span></p>
+                  {% else %}<p class="ct-prep-i">{{ c.timezone or c.location }}</p>{% endif %}
+                </div>
+                {% endif %}
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section id="timeline" class="section ct-timeline" aria-labelledby="tl-h">
+        <div class="section-head"><h2 id="tl-h">Timeline</h2><span class="section-meta">{{ d.n_inter }} interaction{{ '' if d.n_inter == 1 else 's' }}</span></div>
+        <div class="card">
+        <ol class="ct-list ct-pending" id="log-pending" aria-live="polite"></ol>
+        <template id="tpl-log-entry">
+          <li class="ct-item" data-slot-attr="data-dir:direction">
+            <span class="ct-glyph">{{ icon('note') }}</span>
+            <div class="ct-body">
+              <p class="ct-sum" data-slot="summary"></p>
+              <p class="ct-meta"><span class="ct-chan" data-slot="channel"></span> <span class="ct-dir" data-slot="direction" data-map-out="You reached out" data-map-in="They reached out"></span> <span class="muted">Saving…</span></p>
+            </div>
+          </li>
+        </template>
+        {% for g in d.days %}
+        <section class="ct-day">
+          <h3 class="ct-day-h"><time datetime="{{ g.iso }}">{{ g.label }}</time></h3>
+          <ol class="ct-list">
+            {% for i in g['items'] %}
+            <li class="ct-item" data-dir="{{ i.direction }}">
+              <span class="ct-glyph" title="{{ i.channel|label }}">{{ icon(glyphs.get(i.channel, 'note')) }}</span>
+              <div class="ct-body">
+                <p class="ct-sum">{{ i.summary }}</p>
+                <p class="ct-meta">
+                  <span class="ct-chan">{{ i.channel|label }}</span>
+                  <span class="ct-dir">{{ icon('arrow-up-right' if i.direction == 'out' else 'arrow-down-left') }}{{ 'You reached out' if i.direction == 'out' else 'They reached out' }}</span>
+                  {% if i.at|clock %}<time class="num" datetime="{{ i.at }}" title="{{ i.at }}">{{ i.at|clock }}</time>{% endif %}
+                  {% if i.outcome %}<span class="ct-outcome">{{ i.outcome }}</span>{% endif %}
+                  {% if i.job_id %}<a href="/jobs/{{ i.job_id }}">{{ i.job_title }}</a>{% endif %}
+                  {% if i.stage_change %}<span class="ct-stagechg" title="Stage changed with this interaction">{{ badge(i.stage_change.from) }}<span aria-hidden="true">→</span><span class="sr-only">to</span>{{ badge(i.stage_change.to) }}</span>{% endif %}
+                  {% if i.next_change %}<span class="ct-nextchg">Next: {{ i.next_change }}</span>{% endif %}
+                </p>
+                {% if i.transcript_path or i.draft_path %}<p class="ct-meta">{% if i.transcript_path %}<span>transcript: {{ i.transcript_path }}</span>{% endif %}{% if i.draft_path %}<span>draft: {{ i.draft_path }}</span>{% endif %}</p>{% endif %}
+              </div>
+            </li>
+            {% endfor %}
+          </ol>
+          {% if g.system %}
+          <details class="ct-sys">
+            <summary>Show {{ g.system|length }} system event{{ '' if g.system|length == 1 else 's' }}</summary>
+            <ul>{% for x in g.system %}<li><b>{{ x.data.actor }}</b> {{ x.data.summary }} <time class="num" datetime="{{ x.ts }}">{{ x.ts|clock }}</time></li>{% endfor %}</ul>
+          </details>
+          {% endif %}
+        </section>
+        {% else %}
+        <p class="muted ct-empty">No history yet. Log the first interaction above.</p>
+        {% endfor %}
+        </div>
+      </section>
+
+      {% if d.drafts %}
+      <section id="drafts" class="section" aria-labelledby="dr-h">
+        <div class="section-head"><h2 id="dr-h">Drafts</h2></div>
+        <div class="card">
+        {% for x in d.drafts %}
+        <details class="draft">
+          <summary>{{ x.subject or x.kind|label }} {{ badge(x.status) }} <span class="muted small">{{ x.kind|label }} · {{ x.created_at|ago }}</span></summary>
+          <pre class="body">{{ x.body }}</pre>
+          {% if x.status == 'draft' %}
+          <div class="ct-form-actions">
+            <form hx-post="/drafts/{{ x.id }}/status" hx-target="#flash" hx-swap="innerHTML" hx-sync="this:drop" data-opt="remove" data-opt-target="closest:.ct-form-actions"><input type="hidden" name="status" value="approved">{{ button("Approve (ready for me to send)", "secondary", type="submit") }}</form>
+            <form hx-post="/drafts/{{ x.id }}/status" hx-target="#flash" hx-swap="innerHTML" hx-sync="this:drop" hx-confirm="Discard this draft?" data-opt="remove" data-opt-target="closest:.draft"><input type="hidden" name="status" value="discarded">{{ button("Discard", "danger", type="submit") }}</form>
+          </div>
+          {% endif %}
+        </details>
+        {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+    </div>
+
+    <aside class="ct-rail sections" aria-label="Connections and details">
+      {% include "partials/contact_connections.html" %}
+
+      <section id="about" class="section" aria-labelledby="ab-h">
+        <div class="section-head"><h2 id="ab-h">Details</h2></div>
+        <div class="card">
+        <dl class="ct-facts">
+          {% if d.company %}<div><dt>Company</dt><dd><a href="/companies/{{ d.company.id }}">{{ d.company.name }}</a>{% if d.company.tier %} <span class="tag">{{ d.company.tier }}</span>{% endif %}<span class="muted small">{{ d.company.njobs }} job{{ '' if d.company.njobs == 1 else 's' }} · {{ d.company.ncontacts }} contact{{ '' if d.company.ncontacts == 1 else 's' }}</span></dd></div>{% endif %}
+          {% if c.email %}<div><dt>Email</dt><dd><a class="truncate" href="mailto:{{ c.email }}" title="{{ c.email }}">{{ c.email }}</a><span class="cluster">{{ button("Copy", "tertiary", size="sm", attrs={"data-copy": c.email, "aria-label": "Copy email address"}) }}<span class="small muted">{{ 'verified' if c.email_verified else 'unverified' }}</span></span></dd></div>{% endif %}
+          {% if c.linkedin_url %}<div><dt>LinkedIn</dt><dd><a class="truncate" href="{{ c.linkedin_url }}" rel="noreferrer noopener" target="_blank" title="{{ c.linkedin_url }}">{{ c.linkedin_url|replace('https://', '')|replace('http://', '')|replace('www.', '') }}</a></dd></div>{% endif %}
+          {% if c.source_url or c.how_found %}<div><dt>Source</dt><dd>{% if c.source_url %}<a class="truncate" href="{{ c.source_url }}" rel="noreferrer noopener" target="_blank" title="{{ c.source_url }}">{{ c.source_url|replace('https://', '')|replace('http://', '')|replace('www.', '') }}</a>{% endif %}{% if c.how_found %}<span class="muted">{{ c.how_found }}</span>{% endif %}</dd></div>{% endif %}
+          {% if c.team %}<div><dt>Team</dt><dd>{{ c.team }}</dd></div>{% endif %}
+          {% if c.school %}<div><dt>School</dt><dd>{{ c.school }}</dd></div>{% endif %}
+          {% if c.shared_ties %}<div><dt>Shared ties</dt><dd>{{ c.shared_ties }}</dd></div>{% endif %}
+          {% if c.location or c.timezone %}<div><dt>Location</dt><dd>{{ c.location or '' }} {{ c.timezone or '' }}</dd></div>{% endif %}
+        </dl>
+        {% if d.tags %}<p class="ct-tags">{% for t in d.tags %}<span class="tag">{{ t }}</span> {% endfor %}</p>{% endif %}
+        {% if c.notes %}<p class="ct-notes">{{ c.notes }}</p>{% endif %}
+        {% if not (c.email or c.linkedin_url or c.school or c.shared_ties or c.location or d.tags or c.notes) %}<p class="muted small">Nothing recorded yet. {{ button("Add details", "tertiary", size="sm", attrs={"data-edit": "/contacts/" ~ c.id ~ "/edit", "data-edit-title": "Edit " ~ c.name}) }}</p>{% endif %}
+        <h3 class="ct-sub-h">Linked jobs</h3>
+        {% for j in d.jobs %}
+        <a class="ct-job" href="/jobs/{{ j.id }}"><span class="ct-job-t">{{ j.title }}{% if j.company != c.company %}<span class="muted small"> · {{ j.company }}</span>{% endif %}</span><span class="ct-job-s">{{ badge(j.status) }}{% if j.relation %}<span class="small muted">{{ j.relation|label }}</span>{% endif %}</span></a>
+        {% else %}<p class="muted small">No jobs linked to this contact.</p>{% endfor %}
+        <p class="ct-changed">{{ changed(d.changed) }}</p>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+{% endblock %}

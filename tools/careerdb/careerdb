@@ -1,0 +1,8 @@
+#!/bin/sh
+# Wrapper: resolves symlinks so it can be linked into a PATH dir (e.g. ln -s .../careerdb ~/.local/bin/careerdb).
+self="$0"
+while [ -L "$self" ]; do
+  target=$(readlink "$self")
+  case "$target" in /*) self="$target" ;; *) self="$(dirname "$self")/$target" ;; esac
+done
+exec python3 "$(cd "$(dirname "$self")" && pwd)/careerdb.py" "$@"

@@ -1,0 +1,57 @@
+/* Wave 9 motion layer (owner: motion worker, design/WAVE9.md). Tokens only. Calm: short, ease-out, only to explain a change.
+   Reduced motion: the --dur-* tokens become 0ms (tokens/scale.css) and every rule below is also switched off explicitly. */
+
+/* ---- view transitions: root crossfade, list-row name morphs into the detail heading ---- */
+::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--dur-vt); animation-timing-function: var(--ease-out); }
+::view-transition-group(entity-title) { animation-duration: var(--dur-3); animation-timing-function: var(--ease-out); }
+.vt-src, .vt-title { view-transition-name: entity-title; }
+.vt-title { width: fit-content; max-width: 100%; }   /* the snapshot box hugs the text, like the list-row link does */
+
+/* ---- rows and cards entering after a live refresh ---- */
+@keyframes co-enter { from { opacity: 0; transform: translateY(calc(-1 * var(--dist-enter))); } to { opacity: 1; transform: none; } }
+.row-enter { animation: co-enter var(--dur-enter) var(--ease-out); }
+
+/* ---- a counter whose value changed: colour wash, no size change ---- */
+@keyframes co-tick { from { background-color: var(--accent-wash); } to { background-color: transparent; } }
+.num-tick { animation: co-tick var(--dur-tick) var(--ease-out); border-radius: var(--radius-sm); }
+.needs-n { min-width: 2ch; text-align: center; }   /* a 9 -> 10 change must not nudge the top bar */
+.num, .tnum { font-variant-numeric: tabular-nums; }
+
+/* ---- optimistic states (classes set by optimistic.js) ---- */
+@keyframes co-fade-out { to { opacity: 0; } }
+@keyframes co-collapse { from { opacity: 1; max-height: var(--collapse-max); } to { opacity: 0; max-height: 0; margin-block: 0; padding-block: 0; border-width: 0; } }
+@keyframes co-cell-out { to { opacity: 0; padding-block: 0; border-width: 0; line-height: 0; font-size: 0; height: 0; } }
+.opt-removing { pointer-events: none; overflow: hidden; animation: co-collapse var(--dur-exit) var(--ease-out) forwards; }
+tr.opt-removing { overflow: visible; animation: co-fade-out var(--dur-exit) var(--ease-out) forwards; }
+tr.opt-removing, .table-region tbody tr.opt-removing { min-height: 0; }
+tr.opt-removing > td { overflow: hidden; animation: co-cell-out var(--dur-exit) var(--ease-out) forwards; }
+.opt-gone { display: none; }
+.is-pending { opacity: var(--op-muted); box-shadow: inset var(--bw-2) 0 0 var(--accent); transition: opacity var(--dur-1) var(--ease-out); cursor: progress; }
+tr.is-pending { box-shadow: none; }
+tr.is-pending > :first-child { box-shadow: inset var(--bw-2) 0 0 var(--accent); }
+
+/* ---- skeletons (static blocks; the soft pulse only runs while a request is in flight, then the node is replaced) ---- */
+#edit-drawer-body > .muted:only-child, .cmdk-panel:has(#cmdk-input.htmx-request) #cmdk-results:empty::before {
+  display: block; content: ""; height: var(--space-8); border-radius: var(--radius-md); color: transparent; overflow: hidden;
+  background: repeating-linear-gradient(to bottom, var(--surface-2) 0 var(--space-3), transparent var(--space-3) var(--space-5));
+  animation: co-pulse-bg var(--c-dur-skel) ease-in-out infinite alternate;
+}
+#edit-drawer-body > .muted:only-child { height: var(--space-8); }   /* keeps its "Loading" text for screen readers, hidden visually */
+.cmdk-panel:has(#cmdk-input.htmx-request) #cmdk-results:not(:empty) { opacity: var(--op-muted); transition: opacity var(--dur-1) var(--ease-out); }
+
+/* ---- pressed states and hover lift ---- */
+.btn, .kcard, .seg-item, .tag, .pill { transition-property: transform, box-shadow, background-color, border-color, color; transition-duration: var(--dur-1); transition-timing-function: var(--ease-out); }
+.btn:active:not(:disabled, [aria-disabled="true"]), .kcard:active, .seg-item:active { transform: scale(var(--press-scale)); }
+[data-row]:active .cell-primary { opacity: var(--op-muted); }
+@media (hover: hover) {
+  .kcard:hover { transform: translateY(var(--lift)); box-shadow: var(--shadow-1); }
+  .kcard:active { transform: scale(var(--press-scale)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
+  .row-enter, .num-tick, .opt-removing, tr.opt-removing > td, #edit-drawer-body > .muted:only-child, .cmdk-panel #cmdk-results::before { animation: none; }
+  .opt-removing { opacity: 0; }
+  .btn, .kcard, .seg-item, .tag, .pill { transition: none; }
+  .btn:active, .kcard:active, .seg-item:active, .kcard:hover { transform: none; }
+}
