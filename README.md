@@ -1,12 +1,10 @@
-# Self-Hosted Agent Company
+# Agentry
 
 A multi-team AI agent system I run on my own hardware, organized like a small company and managed **entirely as infrastructure-as-code** — with a security-first isolation model as the whole point, not an afterthought.
 
 The agent runtime is [Nous Research's open-source Hermes Agent](https://github.com/NousResearch/hermes-agent). What I designed and built around it is the part that matters here: the org structure, the isolation and threat model, the deploy pipeline, a cost-control governor, a tested backup/DR system, and a private dashboard. It has been running in daily use and stays stable enough that I treat it as a real service.
 
 > **Why this exists.** I wanted to run capable, tool-using agents — ones that execute code and browse — without handing them a soft target. The design assumes an agent (or a model it talks to) can be tricked, and tries to make that boring instead of catastrophic: no inbound attack surface, no secrets within reach, nothing it can escalate into.
-
----
 
 ## Architecture: an agent "company"
 
@@ -34,8 +32,6 @@ flowchart TD
 - **L3 — Workers.** Short-lived delegated subagents on cheap models that do scraping, drafting, and extraction. Leaf-only: workers can't spawn workers.
 
 Each tier is pinned to a model class by role, so quality-critical work gets a strong model and everything else stays inexpensive.
-
----
 
 ## Security & isolation model
 
@@ -74,8 +70,6 @@ flowchart TB
 
 **Human-in-the-loop.** Destructive and outbound actions require manual approval; unattended jobs keep a deny-list for dangerous commands. The agents draft outbound messages — they never send on their own.
 
----
-
 ## Infrastructure as code
 
 The server holds **no source of truth**. Everything — personas, config, skills, tooling, deploy and backup scripts — is authored in a private git repo, reviewed, committed, and only then deployed. The server can be rebuilt from the repo plus re-entered secrets.
@@ -84,21 +78,15 @@ The server holds **no source of truth**. Everything — personas, config, skills
 - **Cost governor.** A scheduled job owns every agent's model selection and tiers it by usage: strong models while quota is healthy, cheaper fallback providers as usage climbs, with hysteresis so it doesn't flap. Tier policy is declarative — I edit a table, not live config.
 - **No hand-editing.** Config is applied through the CLI from the repo; the server is never edited by hand.
 
----
-
 ## Reliability & disaster recovery
 
 - **Encrypted nightly backups** (restic) of data, config, and databases — with **three copies across two locations** and secrets excluded from every copy.
 - **Automated, verified restores.** A monthly job performs a real restore into a scratch location and reports the result; a weekly job runs an integrity check and freshness alarm. The backup job itself only speaks up when something fails.
 - **Rebuild-from-scratch path.** A bootstrap script reconstructs a fresh host, and the DR procedure is documented and drilled.
 
----
-
 ## Stack
 
 `Linux` · `rootless Docker` · `systemd` (user + system units) · private mesh networking · `AppArmor` · `restic` · `Python` (operational CLIs + a small FastAPI/HTMX dashboard served tooling-only over the mesh) · `Bash` · `Nix` · `git` as the source of truth.
-
----
 
 ## What's in this repo
 
@@ -136,7 +124,11 @@ The real code behind the system: the infrastructure that keeps it safe and repro
 - `job-ingest` — pulls and dedupes postings from ATS boards (Greenhouse / Lever / Ashby / Workday JSON); synthetic fixtures included.
 - `mailbox-ingest` — classifies job-related email with SPF/DKIM-style spoof checks to surface verification codes to the sandboxed scout, nothing more.
 
----
+**`skills/` — reusable agent skills**
+- Procedural guides agents load on demand: job-application tooling, résumé + benchmark discipline (verify every number), portfolio strategy, and a public-writing checklist.
+
+**`docs/` — operational playbooks**
+- `runbook.md` (backup/restore + disaster recovery), `dr-drill.md` (a step-by-step full-rebuild drill on a throwaway node), and `browser-confinement.md` (the AppArmor design that sandboxes the headless browser).
 
 ## What I took from building it
 
