@@ -1,0 +1,11 @@
+# Ubuntu 24.04 restricts unprivileged user namespaces; Chromium needs them for its own sandbox.
+# This grants userns only to Hermes's managed Chromium binary (same pattern Ubuntu ships for chrome),
+# so Chromium can keep its sandbox instead of running with --no-sandbox.
+# Install: sudo install -m644 hermes-chromium /etc/apparmor.d/ && sudo apparmor_parser -r /etc/apparmor.d/hermes-chromium
+abi <abi/4.0>,
+include <tunables/global>
+
+profile hermes-chromium /home/hermes/.hermes/tools/chromium-*/chrome-linux-*/chrome flags=(unconfined) {
+  userns,
+  include if exists <local/hermes-chromium>
+}

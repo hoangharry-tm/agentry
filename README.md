@@ -100,10 +100,37 @@ The server holds **no source of truth**. Everything — personas, config, skills
 
 ---
 
+## What's in this repo
+
+The engineering that makes the system safe and reproducible — extracted from the private repo, with the agent personas, personal data, and app-specific verticals left out. Site-specific values (IPs, channel IDs, hostnames) are replaced with `<PLACEHOLDER>` / `REPLACE_WITH_*` tokens, so nothing here points at a live host.
+
+**`tools/` — operational Python, with tests**
+- `quota-governor/` — tiers every agent's model by usage (strong models while quota is healthy, cheaper fallback providers as it climbs) with hysteresis so it doesn't flap; policy is declarative in `tiers.json`.
+- `apply-sets/` — diff-based config applier: computes the delta between desired and live config and applies only the changed keys; also syncs shared skills.
+- `ops-health/` — gateway / Docker / task-queue health probe that posts to the alerts channel.
+- `token-report/` — parses agent logs into a token-usage report.
+
+**`server/` — host hardening & lifecycle**
+- `etc/` — `sshd` hardening, `sysctl`, Docker daemon config, unattended security upgrades, cloud-init hardening.
+- `apparmor/` — mandatory-access-control profiles confining the headless browser.
+- `backup/` — restic backup, consistent SQLite snapshots, integrity check, and an automated monthly restore test.
+- `hermes-user/` — rootless-Docker + systemd user-unit hardening for the unprivileged agent account.
+- `bootstrap.sh` — rebuild a fresh host from scratch.
+
+**`scripts/` — deploy & operate**
+- `deploy.sh`, `build-sandbox.sh` — ship config/personas and rebuild the sandbox image over a tar stream (no world-readable temp files).
+- `check-secrets.sh` — pre-commit secret scanner.
+- `run-as-hermes.sh`, `run-server-script.sh` — run commands as the unprivileged agent user / stream a script to the host with the right environment.
+- `backup-pull.sh` + `launchd/` — pull an off-host backup copy to a workstation (the second site in 3-2-1).
+
+**`docker/sandbox/Dockerfile`** — the per-task sandbox image the agent's tools run inside.
+
+---
+
 ## What I took from building it
 
 - **Isolation is cheaper than trust.** It's far easier to reason about "the agent can't do X" than "the agent won't do X." Every design choice leans on the former.
 - **Infrastructure-as-code makes security reviewable.** When the whole system is a git repo, "what changed and why" is a diff, and "rebuild it clean" is a script.
 - **Operate it like a service.** Daily use, tested restores, and cost controls are what separate a demo from something you actually rely on.
 
-*Operational specifics (addresses, hostnames, identifiers, and secret layout) are intentionally omitted. This repo documents the design; the implementation lives in a private repo.*
+*This repo ships the infrastructure and platform engineering (above). The agent personas, any personal data, and the app-specific verticals stay in a private repo, and every operational specific — addresses, hostnames, identifiers, secret layout — is intentionally omitted or replaced with a placeholder.*

@@ -1,0 +1,45 @@
+# restic --exclude-file for hermes-backup.sh. Patterns without a leading "/" match at any depth.
+
+# --- secrets: never leave the server (the operator re-enters these after a restore) ---
+.env
+.env.*
+*.env
+auth.json
+auth.json.*
+*.pem
+*.key
+id_ed25519*
+id_rsa*
+.ssh
+.git-credentials
+.netrc
+# Hermes password vault (job-portal logins; key + ciphertext live together)
+vault
+# browser profile (job-site logins)
+user_data_dir
+browser_profile
+chromium-profile
+
+# --- live sqlite files: backed up via the consistent snapshots in the staging dir instead ---
+/home/hermes/**/*.db
+/home/hermes/**/*.db-wal
+/home/hermes/**/*.db-shm
+/home/hermes/**/*.db-journal
+/home/hermes/**/*.sqlite
+/home/hermes/**/*.sqlite-wal
+/home/hermes/**/*.sqlite-shm
+/home/hermes/**/*.sqlite3
+/home/hermes/**/*.sqlite3-wal
+/home/hermes/**/*.sqlite3-shm
+
+# --- by decision: call audio is not backed up (transcripts are) ---
+/home/hermes/shared/app/recordings
+
+# --- runtime noise / rebuildable ---
+*.lock
+*.pid
+*.sock
+*.heartbeat
+__pycache__
+node_modules
+.curator_backups

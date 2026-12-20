@@ -1,0 +1,25 @@
+# What hermes-backup.sh backs up. Declarative; secrets and rebuildable bulk are simply not listed.
+#
+#   @home <relpath>   relative to ~/.hermes AND to every ~/.hermes/profiles/<name>/ (skipped if missing)
+#   @abs  <path>      absolute path
+#
+# SQLite dbs found under these locations are not copied live: they are snapshotted into
+# /var/lib/hermes-backup/stage/<original absolute path> and that staging tree is backed up instead
+# (see excludes.txt for the live-db exclusions).
+@home config.yaml
+@home SOUL.md
+@home profile.yaml
+@home memories
+@home skills
+@home cron
+@home plugins
+@home flightlog
+@home plans
+@home workspace
+@home sessions
+@home attachments
+@home kanban
+@home company/state
+@abs /home/hermes/shared
+# Dashboard dashboard state (saved views, bulk-undo snapshots; sqlite, snapshotted like the others)
+@abs /var/lib/app-state
